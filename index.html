@@ -74,47 +74,53 @@
       <div class="card">
         <img class="game-icon" src="icons/tictactoe.svg" width="72" height="72" alt="" />
         <h2>Tic Tac Toe</h2>
-        <p>Spiele gegen den Computer oder fordere eine zweite Person heraus.</p>
+        <p class="game-description" data-descriptions="Gegen Computer oder zu zweit spielen.|Drei in einer Reihe – allein oder zu zweit.|Setze X oder O und sichere die Linie.|Der Klassiker: drei Felder in einer Reihe.|Fordere Computer oder Mitspieler heraus.">Gegen Computer oder zu zweit spielen.</p>
         <a href="tictactoe.html">Spiel starten&nbsp; →</a>
       </div>
       <div class="card">
         <img class="game-icon" src="icons/memory.svg" width="72" height="72" alt="" />
         <h2>Memory</h2>
-        <p>Finde alle Kartenpaare – für&nbsp;1&nbsp;oder&nbsp;2&nbsp;Spieler.</p>
+        <p class="game-description" data-descriptions="Finde alle Paare – allein oder zu zweit.|Decke Karten auf und finde die Paare.|Trainiere dein Gedächtnis mit Paaren.|Memory für eine oder zwei Personen.|Wer findet die meisten Kartenpaare?">Finde alle Paare – allein oder zu zweit.</p>
         <a href="memory.html">Memory spielen&nbsp; →</a>
       </div>
       <div class="card">
         <img class="game-icon" src="icons/solitaire.svg" width="72" height="72" alt="" />
         <h2>Solitär</h2>
-        <p>Die einfache Variante des klassischen Kartenspiels.</p>
+        <p class="game-description" data-descriptions="Die einfache Variante des Kartenspiels.|Lege die Karten richtig ab.|Bringe alle Karten auf die Ablage.|Der Klassiker für zwischendurch.|Baue die vier Farben von Ass bis König.">Die einfache Variante des Kartenspiels.</p>
         <a href="solitaire.html">Solitär spielen&nbsp; →</a>
       </div>
       <div class="card">
         <img class="game-icon" src="icons/minesweeper.svg" width="72" height="72" alt="" />
         <h2>Detektor</h2>
-        <p>Finde Minen auf Quadraten oder Sechsecken.</p>
+        <p class="game-description" data-descriptions="Finde Minen auf Quadraten oder Sechsecken.|Markiere Minen und decke Felder auf.|Minensuche auf Quadraten und Sechsecken.|Vorsicht, Minen! Finde sichere Felder.|Tippe auf Felder und meide die Minen.">Finde Minen auf Quadraten oder Sechsecken.</p>
         <a href="minesweeper.html">Detektor spielen&nbsp; →</a>
       </div>
       <div class="card">
         <img class="game-icon" src="icons/17-und-4.svg" width="72" height="72" alt="" />
         <h2>17 und 4</h2>
-        <p>Wähle 17 und 4 oder Blackjack – beide mit Punkten, Blackjack zusätzlich mit Splitten und Verdoppeln.</p>
+        <p class="game-description" data-descriptions="17 und 4 oder Blackjack – mit Punkten.|Zwei Blackjack-Varianten ohne Guthaben.|Blackjack mit 32 oder 52 Karten spielen.|Spiele 17 und 4 oder Blackjack.|Blackjack mit Punkten und Splitten.">17 und 4 oder Blackjack – mit Punkten.</p>
         <a href="17-und-4.html">17 und 4 spielen&nbsp; →</a>
       </div>
       <div class="card">
         <img class="game-icon" src="icons/sliding-puzzle.svg" width="72" height="72" alt="" />
         <h2>Schiebepuzzle</h2>
-        <p>Schiebe die Kacheln in die richtige Reihenfolge.</p>
+        <p class="game-description" data-descriptions="Schiebe die Kacheln an ihren Platz.|Ordne die Zahlen 1 bis 15 durch Schieben.|Bringe alle Kacheln an ihren Platz.|Schiebe, bis die Zahlen stimmen.|Wie schnell ordnest du die Zahlen?">Schiebe die Kacheln an ihren Platz.</p>
         <a href="sliding-puzzle.html">Puzzle starten&nbsp; →</a>
       </div>
     </div>
     <footer>Eine kleine Spielpause gefällig?</footer>
     <!-- Nur auf der Website sichtbar: Die App liefert die Datenschutzseite nicht mit. -->
     <a class="privacy" href="datenschutz.html" data-web-only hidden>Datenschutz</a>
-      <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.03</button>
+      <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.04</button>
     <script>if (location.protocol === 'https:' || location.protocol === 'http:') document.querySelectorAll('[data-web-only]').forEach(element => { element.hidden = false; });</script>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
   </main>
+  <script>
+    document.querySelectorAll('.game-description').forEach(element => {
+      const descriptions = (element.dataset.descriptions || '').split('|').map(text => text.trim()).filter(Boolean);
+      if (descriptions.length) element.textContent = descriptions[Math.floor(Math.random() * descriptions.length)];
+    });
+  </script>
   <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
 </html>
