@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#4B8ED8" />
+  <meta name="description" content="17 und 4: Die deutsche Blackjack-Variante mit 32 Skatkarten – ohne Guthaben und ohne Punktezählung." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="application-name" content="Spiele" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Spiele" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" href="icons/17-und-4.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/17-und-4-180.png" />
+  <title>17 und 4</title>
+  <style>
+    /* Spiele: kein Markieren von Text, auch kein Lupen- oder Kopiermenü beim langen Drücken; Eingabefelder ausgenommen. */
+    html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    :root { --bg: #4B8ED8; --panel: #FFFFFF; --text: #171717; --muted: rgba(23,23,23,.7); --red: #EF4B3F; --yellow: #FFD166; --card-w: 64px; --u: calc(var(--card-w) / 53); }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; padding: 24px 16px 30px; display: grid; justify-items: center; align-content: start; color: var(--text); background: var(--bg); font: 16px/1.5 Arial, Helvetica, sans-serif; }
+    .app { width: min(100%, 620px); }
+    header { position: relative; display: flex; align-items: center; justify-content: center; text-align: center; margin-bottom: 24px; }
+    h1 { margin: 0; font-size: clamp(2.2rem, 9vw, 4rem); line-height: .95; letter-spacing: -.07em; }
+    .back-button { display: grid; place-items: center; width: 44px; height: 44px; position: absolute; left: 0; top: 50%; margin-top: -22px; border: 3px solid #171717; border-radius: 50%; color: #171717; background: #FFFFFF; box-shadow: 3px 3px 0 #171717; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform .12s, box-shadow .12s; }
+    .back-button svg { display: block; width: 24px; height: 24px; margin-right: 2px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+    .back-button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #171717; }
+    .back-button:focus-visible { outline: 3px solid #EF4B3F; outline-offset: 3px; }
+    .version { display: block; margin: 14px auto 0; padding: 0; border: 0; color: var(--muted); background: transparent; font: inherit; font-size: .72rem; cursor: pointer; }
+    .version:focus-visible { outline: 2px solid #171717; outline-offset: 3px; }
+    .rules-corner { display: grid; place-items: center; position: absolute; right: 0; top: 50%; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 3px solid #171717; border-radius: 50%; color: #171717; background: #FFFFFF; font-size: 1.4rem; font-weight: 800; line-height: 1; box-shadow: 3px 3px 0 #171717; }
+    .rules-corner:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #171717; }
+    .rules-corner:focus-visible { outline: 3px solid #EF4B3F; outline-offset: 3px; }
+    .rules-dialog { width: min(100% - 32px, 560px); max-width: none; max-height: min(90vh, 780px); padding: 0; border: 3px solid #171717; border-radius: 18px; color: var(--text); background: var(--panel); box-shadow: 7px 7px 0 #171717; }
+    .rules-dialog::backdrop { background: rgba(23,23,23,.45); }
+    .rules-dialog h2 { margin: 0; padding: 16px 58px 8px 18px; font-size: 1.35rem; letter-spacing: -.03em; outline: none; }
+    .rules-content { max-height: calc(90vh - 80px); padding: 0 18px 16px; overflow-y: auto; font-size: .92rem; line-height: 1.45; }
+    .rules-content h3 { margin: 14px 0 4px; font-size: 1rem; letter-spacing: -.01em; }
+    .rules-content p { margin: 0 0 8px; }
+    .rules-content ul, .rules-content ol { margin: 0 0 6px; padding-left: 20px; }
+    .rules-content li { margin-bottom: 4px; }
+    .rules-content li::marker { color: var(--red); }
+    .rules-content b { color: var(--text); }
+    .dialog-close-x { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 2px solid #171717; border-radius: 50%; color: #171717; background: #FFFFFF; font-size: 1.4rem; font-weight: 800; line-height: 1; box-shadow: 2px 2px 0 #171717; }
+    .dialog-close-x svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; }
+    .dialog-close-x:active { transform: translate(2px, 2px); box-shadow: none; }
+    .dialog-close-x:focus-visible { outline: 3px solid #EF4B3F; outline-offset: 3px; }
+    .game { padding: clamp(14px, 4vw, 26px); border: 3px solid #171717; border-radius: 18px; background: var(--panel); box-shadow: 7px 7px 0 #171717; }
+    button { border: 0; color: inherit; font: inherit; cursor: pointer; }
+    .hands { display: grid; gap: 14px; margin-bottom: 12px; }
+    .hand { position: relative; }
+    .hand.bank .cards { padding-right: calc(var(--card-w) + 8px); }
+    .hand-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; color: var(--muted); font-size: .76rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .hand-head strong { color: var(--text); font-size: 1rem; letter-spacing: 0; }
+    .cards { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; min-height: 94px; }
+    .deck { position: absolute; z-index: 0; top: 24px; right: 0; width: var(--card-w); height: calc(var(--card-w) * 1.4); pointer-events: none; }
+    .deck-back { position: absolute; inset: 0; border: calc(3 * var(--u)) solid #171717; border-radius: calc(8 * var(--u)); background: #4B8ED8; box-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 #171717; }
+    .deck-back:nth-child(1) { transform: translate(calc(2.5 * var(--u)), calc(2.5 * var(--u))); }
+    .deck-back:nth-child(2) { transform: translate(calc(1.2 * var(--u)), calc(1.2 * var(--u))); }
+    .card { position: relative; z-index: 1; flex: 0 0 auto; width: var(--card-w); height: calc(var(--card-w) * 1.4); padding: calc(3 * var(--u)); border: calc(2 * var(--u)) solid #171717; border-radius: calc(8 * var(--u)); background: #FFFFFF; box-shadow: calc(2 * var(--u)) calc(2 * var(--u)) 0 #171717; font-family: Arial, Helvetica, sans-serif; font-weight: 900; font-variant-emoji: text; }
+    .card.red { color: var(--red); }
+    .card .corner { position: absolute; font-size: calc(16.8 * var(--u)); line-height: 1; }
+    .card .top-left { top: calc(4 * var(--u)); left: calc(5 * var(--u)); }
+    .card .top-right { top: calc(3 * var(--u)); right: calc(4 * var(--u)); font-size: calc(23.2 * var(--u)); }
+    .card .suit { position: absolute; left: 50%; line-height: 1; transform: translateX(-50%); }
+    .card .center-suit { top: 60%; font-size: calc(46.4 * var(--u)); transform: translate(-50%, -50%); }
+    .card.back { overflow: hidden; padding: 0; border-width: calc(3 * var(--u)); background: #4B8ED8; }
+    .card-logo { position: absolute; inset: 1%; display: block; width: 98%; height: 98%; opacity: .48; object-fit: contain; pointer-events: none; }
+    .card.dealing { z-index: 50; }
+    .message { min-height: 44px; margin: 0 0 12px; padding: 8px 10px; border: 2px solid rgba(23,23,23,.16); border-radius: 10px; color: var(--muted); font-size: .88rem; line-height: 1.35; }
+    .message b { color: var(--text); }
+    .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .controls button { min-width: 0; padding: 13px; border: 3px solid #171717; border-radius: 10px; font-weight: 800; box-shadow: 4px 4px 0 #171717; }
+    .controls button:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #171717; }
+    .controls button:disabled { opacity: .45; cursor: default; }
+    .controls button[hidden] { display: none; }
+    #dealButton { grid-column: 1 / -1; color: #FFFFFF; background: var(--red); }
+    #hitButton { color: #FFFFFF; background: var(--red); }
+    #standButton { background: var(--yellow); }
+    @media (max-width: 600px) {
+      body { min-height: 100vh; min-height: 100svh; padding: max(18px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); }
+      header { margin-bottom: 18px; }
+      h1 { font-size: clamp(2rem, 9vw, 3rem); }
+      .game { padding: 16px; }
+      .cards { gap: 5px; min-height: 86px; }
+      :root { --card-w: 56px; }
+      .message { font-size: .84rem; }
+      .controls button { padding: 12px; }
+    }
+    @media (max-width: 390px) {
+      .game { padding: 13px; }
+      :root { --card-w: 50px; }
+    }
+    /* Querformat auf flachen Bildschirmen: Bank und Spieler liegen nebeneinander, damit alles ohne Scrollen passt. */
+    @media (orientation: landscape) and (max-height: 520px) {
+      body { padding: 10px 16px; }
+      .app { width: min(100%, 760px); }
+      header { margin-bottom: 10px; }
+      h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+      .game { padding: 13px 18px; }
+      .hands { grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 8px; }
+      .cards { gap: 4px; min-height: 68px; }
+      :root { --card-w: 46px; }
+      .message { min-height: 34px; margin-bottom: 8px; padding: 5px 8px; font-size: .8rem; }
+      .controls button { padding: 9px; }
+    }
+    @media (orientation: landscape) and (max-height: 360px) {
+      body { padding: 6px 12px; }
+      .app { width: min(100%, 720px); }
+      header { margin-bottom: 4px; }
+      h1 { font-size: 1.55rem; }
+      .game { padding: 8px 12px; border-width: 2px; border-radius: 14px; box-shadow: 4px 4px 0 #171717; }
+      .hands { gap: 10px; margin-bottom: 4px; }
+      .hand-head { margin-bottom: 2px; font-size: .66rem; }
+      .cards { min-height: 58px; gap: 3px; }
+      :root { --card-w: 40px; }
+      .deck { top: 18px; }
+      .message { min-height: 28px; margin-bottom: 5px; padding: 3px 7px; font-size: .74rem; }
+      .controls { gap: 6px; }
+      .controls button { padding: 7px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <a class="back-button" href="index.html" aria-label="Zur Startseite" title="Zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></a>
+      <h1>17 und 4</h1>
+      <button class="rules-corner" id="rulesButton" type="button" aria-label="Spielregeln anzeigen" title="Spielregeln">?</button>
+    </header>
+
+    <section class="game" aria-label="17 und 4">
+      <div class="hands">
+        <div class="hand bank">
+          <div class="hand-head"><span>Bank</span><strong id="bankScore">0</strong></div>
+          <div class="cards" id="bankCards" aria-label="Karten der Bank"></div>
+          <div class="deck" id="deck" aria-hidden="true"><span class="deck-back"></span><span class="deck-back"></span><span class="deck-back"><img class="card-logo" src="icons/17-und-4.svg" alt="" /></span></div>
+        </div>
+        <div class="hand">
+          <div class="hand-head"><span>Du</span><strong id="playerScore">0</strong></div>
+          <div class="cards" id="playerCards" aria-label="Deine Karten"></div>
+        </div>
+      </div>
+      <p class="message" id="message" aria-live="polite"><b>Willkommen!</b> Komm näher an 21 als die Bank, ohne zu überbieten. Die Bank zieht bis mindestens 17, bei Gleichstand gewinnt sie. Tippe auf „Karten geben“.</p>
+      <div class="controls">
+        <button id="dealButton" type="button">Karten geben</button>
+        <button id="hitButton" type="button" aria-label="Karte nehmen" hidden>Karte</button>
+        <button id="standButton" type="button" hidden>Halten</button>
+      </div>
+    </section>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 2.99</button>
+    <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
+
+    <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
+      <h2 id="rulesTitle" tabindex="-1" autofocus>Spielregeln: 17 und 4</h2>
+      <button class="dialog-close-x" id="rulesClose" type="button" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="rules-content">
+        <p>17 und 4 ist die deutsche Variante von Blackjack. Ziel ist es, mit den eigenen Karten näher an 21 Punkte zu kommen als die Bank – ohne 21 zu überschreiten.</p>
+
+        <h3>Karten und Werte</h3>
+        <p>Gespielt wird mit einem Skatblatt aus 32 Karten (7 bis Ass). Die Farben spielen keine Rolle.</p>
+        <ul>
+          <li><b>7 bis 10:</b> der aufgedruckte Wert.</li>
+          <li><b>Bube:</b> 2 Punkte.</li>
+          <li><b>Dame:</b> 3 Punkte.</li>
+          <li><b>König:</b> 4 Punkte.</li>
+          <li><b>Ass:</b> immer 11 Punkte – es wird nicht auf 1 heruntergezählt.</li>
+        </ul>
+        <p><b>Feuer:</b> 21 mit den ersten zwei Karten, zum Beispiel Ass plus Zehn. Das ist die beste Hand.</p>
+
+        <h3>Spielablauf</h3>
+        <ol>
+          <li>Du und die Bank erhalten je zwei Karten. Eine Bankkarte bleibt verdeckt.</li>
+          <li>Du entscheidest dich für <b>Karte</b> (weitere Karte ziehen) oder <b>Halten</b>. Über 21 verlierst du sofort.</li>
+          <li>Danach deckt die Bank auf und zieht so lange eine Karte, bis sie mindestens <b>17 Punkte</b> hat.</li>
+          <li>Wer näher an 21 liegt, gewinnt. Bei Gleichstand gewinnt die Bank.</li>
+        </ol>
+
+        <h3>Ohne Punktezählung</h3>
+        <p>Es gibt kein Guthaben, keinen Einsatz und keine Rundenzählung. Gespielt wird einfach Runde für Runde – nur die aktuellen Kartenwerte werden angezeigt.</p>
+      </div>
+    </dialog>
+  </main>
+
+  <script>
+    const SUITS = [{ symbol: '♠', name: 'Pik', red: false }, { symbol: '♥', name: 'Herz', red: true }, { symbol: '♦', name: 'Karo', red: true }, { symbol: '♣', name: 'Kreuz', red: false }];
+    const RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    const VALUES = { 7: 7, 8: 8, 9: 9, 10: 10, J: 2, Q: 3, K: 4, A: 11 };
+    const RANK_NAMES = { 7: 'Sieben', 8: 'Acht', 9: 'Neun', 10: 'Zehn', J: 'Bube', Q: 'Dame', K: 'König', A: 'Ass' };
+    const message = document.getElementById('message'), bankScore = document.getElementById('bankScore'), playerScore = document.getElementById('playerScore');
+    const bankCards = document.getElementById('bankCards'), playerCards = document.getElementById('playerCards');
+    const dealButton = document.getElementById('dealButton'), hitButton = document.getElementById('hitButton'), standButton = document.getElementById('standButton');
+    const deckElement = document.getElementById('deck');
+    const rulesButton = document.getElementById('rulesButton'), rulesDialog = document.getElementById('rulesDialog'), rulesClose = document.getElementById('rulesClose');
+    const actionButtons = [dealButton, hitButton, standButton];
+    const cardName = card => `${card.suitName} ${RANK_NAMES[card.rank]}`;
+    let focusPending = false;
+    let deck = [], bank = [], player = [], phase = 'idle', holeHidden = false;
+
+    function setMessage(html) { message.innerHTML = html; }
+    function handValue(cards) { return cards.reduce((sum, card) => sum + card.value, 0); }
+    function newDeck() {
+      const cards = [];
+      SUITS.forEach(suit => RANKS.forEach(rank => cards.push({ rank, suit: suit.symbol, suitName: suit.name, red: suit.red, value: VALUES[rank] })));
+      for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; }
+      return cards;
+    }
+    function cardElement(card, hidden) {
+      const element = document.createElement('div');
+      element.setAttribute('role', 'img');
+      if (hidden) {
+        element.className = 'card back'; element.setAttribute('aria-label', 'Verdeckte Karte');
+        const logo = document.createElement('img'); logo.className = 'card-logo'; logo.src = 'icons/17-und-4.svg'; logo.alt = '';
+        element.appendChild(logo);
+        return element;
+      }
+      element.className = 'card' + (card.red ? ' red' : '');
+      element.setAttribute('aria-label', cardName(card));
+      [['corner top-left', card.rank], ['corner top-right', card.suit + '\uFE0E'], ['suit center-suit', card.suit + '\uFE0E']].forEach(([className, text]) => {
+        const span = document.createElement('span'); span.className = className; span.textContent = text; element.appendChild(span);
+      });
+      return element;
+    }
+    function drawHand(container, cards, hideHole = false) {
+      const previous = Number(container.dataset.count || 0);
+      container.replaceChildren();
+      cards.forEach((card, index) => {
+        const element = cardElement(card, hideHole && index === 1);
+        if (index >= previous) element.classList.add('new');
+        container.appendChild(element);
+      });
+      container.dataset.count = String(cards.length);
+    }
+    const reduceMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Neue Karten vom Ziehstapel an ihren Platz fliegen lassen.
+    function animateDeal(element, delay = 0) {
+      if (!deckElement) return;
+      const rect = element.getBoundingClientRect(), deckRect = deckElement.getBoundingClientRect();
+      if (!rect.width || !deckRect.width) return;
+      if (reduceMotion()) { element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay, fill: 'backwards' }); return; }
+      const fromX = deckRect.left + deckRect.width / 2 - (rect.left + rect.width / 2);
+      const fromY = deckRect.top + deckRect.height / 2 - (rect.top + rect.height / 2);
+      element.classList.add('dealing');
+      const animation = element.animate([
+        { transform: `translate(${fromX}px, ${fromY}px) scale(.7)`, opacity: 0 },
+        { transform: `translate(${fromX}px, ${fromY}px) scale(1)`, opacity: 1, offset: .12 },
+        { transform: `translate(${fromX}px, ${fromY}px) scale(1)`, opacity: 1, offset: .45 },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 700, delay, easing: 'ease-in-out', fill: 'backwards' });
+      animation.addEventListener('finish', () => element.classList.remove('dealing'));
+    }
+    function animateNewCards() {
+      document.querySelectorAll('.card.new').forEach((card, index) => { card.classList.remove('new'); animateDeal(card, index * 190); });
+    }
+    function render() {
+      const focusedBefore = document.activeElement;
+      bankScore.textContent = bank.length ? (holeHidden ? '?' : String(handValue(bank))) : '0';
+      playerScore.textContent = player.length ? String(handValue(player)) : '0';
+      drawHand(bankCards, bank, holeHidden);
+      drawHand(playerCards, player, false);
+      const busy = phase === 'dealing' || phase === 'player' || phase === 'bank';
+      dealButton.hidden = busy;
+      hitButton.hidden = phase !== 'player';
+      standButton.hidden = phase !== 'player';
+      dealButton.textContent = phase === 'done' ? 'Neue Runde' : 'Karten geben';
+      bankCards.setAttribute('aria-label', bank.length ? `Karten der Bank: ${holeHidden ? 'eine verdeckte Karte' : handValue(bank)}` : 'Noch keine Karten der Bank');
+      playerCards.setAttribute('aria-label', player.length ? `Deine Karten: ${handValue(player)}` : 'Noch keine Karten');
+      animateNewCards();
+      // Tastaturfokus: Verschwindet der gedrückte Knopf, zur nächsten sichtbaren Hauptaktion wechseln.
+      const onAction = actionButtons.includes(focusedBefore);
+      if (onAction && focusedBefore.hidden) focusPending = true;
+      const focused = document.activeElement;
+      if (focusPending && (onAction || !focused || focused === document.body)) {
+        const next = phase === 'player' ? hitButton : phase === 'done' ? dealButton : null;
+        if (next) { next.focus(); focusPending = false; }
+      } else focusPending = false;
+    }
+    function startRound() {
+      if (phase === 'dealing' || phase === 'player' || phase === 'bank') return;
+      deck = newDeck(); bank = []; player = []; holeHidden = true; phase = 'dealing';
+      bankCards.dataset.count = '0'; playerCards.dataset.count = '0';
+      player.push(deck.pop()); bank.push(deck.pop()); player.push(deck.pop()); bank.push(deck.pop());
+      setMessage('<b>Karten werden gegeben …</b>');
+      render();
+      setTimeout(() => {
+        if (phase !== 'dealing') return;
+        if (handValue(player) === 21) {
+          setMessage('<b>Feuer!</b> 21 mit zwei Karten – die Bank ist dran.');
+          endPlayerTurn();
+        } else {
+          phase = 'player'; render();
+          setMessage('<b>Du bist am Zug.</b> Noch eine Karte oder halten?');
+        }
+      }, 1300);
+    }
+    // Die Bank braucht nach dem Spieler kurz Zeit, dann wird aufgedeckt.
+    function endPlayerTurn() {
+      phase = 'bank';
+      render();
+      setTimeout(bankTurn, 700);
+    }
+    function bankTurn() {
+      if (phase !== 'bank') return;
+      holeHidden = false;
+      render();
+      if (handValue(player) > 21) { setTimeout(finishRound, 700); return; }
+      const draw = () => {
+        if (phase !== 'bank') return;
+        if (handValue(bank) < 17) {
+          bank.push(deck.pop());
+          render();
+          setTimeout(draw, 650);
+        } else finishRound();
+      };
+      setTimeout(draw, 650);
+    }
+    function finishRound() {
+      if (phase === 'done') return;
+      phase = 'done'; holeHidden = false;
+      const playerTotal = handValue(player), bankTotal = handValue(bank);
+      let text;
+      if (playerTotal > 21) text = `<b>Überkauft!</b> ${playerTotal} ist zu viel – die Bank gewinnt.`;
+      else if (bankTotal > 21) text = `<b>Gewonnen!</b> Die Bank überkauft sich mit ${bankTotal}.`;
+      else if (playerTotal > bankTotal) text = `<b>Gewonnen!</b> ${playerTotal} gegen ${bankTotal}.`;
+      else if (playerTotal === bankTotal) text = `<b>Gleichstand.</b> ${playerTotal} gegen ${bankTotal} – die Bank gewinnt.`;
+      else text = `<b>Verloren.</b> ${playerTotal} gegen ${bankTotal}.`;
+      render();
+      setMessage(text);
+    }
+    function hit() {
+      if (phase !== 'player') return;
+      const card = deck.pop();
+      player.push(card);
+      const total = handValue(player);
+      render();
+      if (total > 21) {
+        setMessage(`<b>Überkauft!</b> ${cardName(card)} – ${total} ist zu viel.`);
+        endPlayerTurn();
+      } else if (total === 21) {
+        setMessage(`<b>21!</b> ${cardName(card)} – die Bank ist dran.`);
+        endPlayerTurn();
+      } else {
+        setMessage(`<b>${cardName(card)} – du hast ${total}.</b> Noch eine Karte oder halten?`);
+      }
+    }
+    function stand() {
+      if (phase !== 'player') return;
+      setMessage('<b>Du hältst.</b> Die Bank deckt auf.');
+      endPlayerTurn();
+    }
+    dealButton.addEventListener('click', startRound);
+    hitButton.addEventListener('click', hit);
+    standButton.addEventListener('click', stand);
+    rulesButton.addEventListener('click', () => rulesDialog.showModal());
+    rulesClose.addEventListener('click', () => rulesDialog.close());
+    rulesDialog.addEventListener('click', event => { if (event.target === rulesDialog) rulesDialog.close(); });
+    render();
+  </script>
+  <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
+</body>
+</html>

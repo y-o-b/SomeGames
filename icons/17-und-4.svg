@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>17 und 4</title>
+  <rect width="128" height="128" rx="24" fill="#4b8ed8"/>
+  <g transform="rotate(-7 64 64)">
+    <rect x="27" y="12" width="74" height="104" rx="11" fill="#ffffff" stroke="#171717" stroke-width="6"/>
+    <text x="64" y="61" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="bold" text-anchor="middle" fill="#171717">17</text>
+    <text x="64" y="96" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#ef4b3f">+ 4</text>
+  </g>
+</svg>

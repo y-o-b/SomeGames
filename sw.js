@@ -1,7 +1,7 @@
 // Service Worker: macht die Seite offline nutzbar.
 // Strategie: Netzwerk zuerst (mit kurzem Timeout), bei Fehler oder Offline aus dem Cache.
 // So sieht man online immer den neuesten Stand, offline den zuletzt geladenen.
-const CACHE = 'y-o-b-v153';
+const CACHE = 'y-o-b-v154';
 const NETWORK_TIMEOUT_MS = 4000;
 
 // Alles, was die Spiele zum Starten brauchen. Neue Dateien hier ergänzen und CACHE erhöhen.
@@ -15,6 +15,7 @@ const PRECACHE = [
   'solitaire.html',
   'minesweeper.html',
   'blackjack.html',
+  '17-und-4.html',
   'datenschutz.html',
   'sliding-puzzle.html',
   'solitaire-decks/index.json',
@@ -39,6 +40,8 @@ const PRECACHE = [
   'icons/minesweeper-180.png',
   'icons/blackjack.svg',
   'icons/blackjack-180.png',
+  'icons/17-und-4.svg',
+  'icons/17-und-4-180.png',
   'icons/sliding-puzzle.svg',
   'icons/sliding-puzzle-180.png'
 ];
