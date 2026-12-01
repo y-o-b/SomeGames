@@ -2,8 +2,8 @@
   "id": "./",
   "name": "LittleGames",
   "short_name": "Spiele",
-  "version": "3.02",
-  "description": "Kleine Spiele für zwischendurch: Tic Tac Toe, Memory, Solitär, Detektor, Blackjack, 17 und 4 und Schiebepuzzle.",
+  "version": "3.03",
+  "description": "Kleine Spiele für zwischendurch: Tic Tac Toe, Memory, Solitär, Detektor, 17 und 4 und Schiebepuzzle.",
   "lang": "de",
   "dir": "ltr",
   "start_url": "./",
@@ -75,17 +75,6 @@
       "icons": [
         {
           "src": "icons/minesweeper-180.png",
-          "sizes": "180x180",
-          "type": "image/png"
-        }
-      ]
-    },
-    {
-      "name": "Blackjack",
-      "url": "blackjack.html",
-      "icons": [
-        {
-          "src": "icons/blackjack-180.png",
           "sizes": "180x180",
           "type": "image/png"
         }

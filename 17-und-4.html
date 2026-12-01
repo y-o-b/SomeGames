@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#4B8ED8" />
-  <meta name="description" content="17 und 4 sowie die Blackjack-Variante mit 52 Karten, Splitten, Verdoppeln und Punkten – ohne Guthaben und Einsatz." />
+  <meta name="description" content="17 und 4 sowie die Blackjack-Variante mit 32 bzw. 52 Karten – beide mit Punkten, Blackjack zusätzlich mit Splitten und Verdoppeln." />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="application-name" content="Spiele" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -171,7 +171,7 @@
         <button class="mode active" data-mode="174" type="button">17 und 4</button>
         <button class="mode" data-mode="blackjack" type="button">Blackjack</button>
       </div>
-      <div class="score" id="scoreRow" hidden><span>Punkte</span><strong id="points">0</strong></div>
+      <div class="score" id="scoreRow"><span>Punkte</span><strong id="points">0</strong></div>
       <div class="hands">
         <div class="hand bank">
           <div class="hand-head"><span id="bankLabel">Bank</span><strong id="bankScore">0</strong></div>
@@ -192,7 +192,7 @@
         <button id="doubleButton" type="button" aria-label="Einsatz verdoppeln" hidden>Verdoppeln</button>
       </div>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.02</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.03</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
 
     <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
@@ -220,8 +220,13 @@
           <li>Wer näher an 21 liegt, gewinnt. Bei Gleichstand gewinnt die Bank.</li>
         </ol>
 
-        <h3>Ohne Punktezählung</h3>
-        <p>Es gibt kein Guthaben, keinen Einsatz und keine Rundenzählung. Gespielt wird einfach Runde für Runde – nur die aktuellen Kartenwerte werden angezeigt.</p>
+        <h3>Punkte</h3>
+        <ul>
+          <li><b>Sieg:</b> +1 Punkt.</li>
+          <li><b>Feuer (21 mit zwei Karten):</b> +2 Punkte.</li>
+          <li><b>Gleichstand oder verloren:</b> 0 Punkte.</li>
+        </ul>
+        <p>Die Punkte der Runde werden am Ende angezeigt und zum Punktestand addiert. Es gibt kein Guthaben und keinen Einsatz.</p>
       </div>
       <div class="rules-content" id="rulesBlackjack" hidden>
         <p>Die Blackjack-Variante von 17 und 4 – ohne Guthaben und Einsatz, aber mit Splitten, Verdoppeln und einer Punktzahl am Rundenende.</p>
@@ -274,7 +279,7 @@
     const dealButton = document.getElementById('dealButton'), hitButton = document.getElementById('hitButton'), standButton = document.getElementById('standButton'), splitButton = document.getElementById('splitButton'), doubleButton = document.getElementById('doubleButton');
     const controls = document.querySelector('.controls'), deckElement = document.getElementById('deck'), deckLogo = document.getElementById('deckLogo');
     const modeButtons = Array.from(document.querySelectorAll('.mode'));
-    const scoreRow = document.getElementById('scoreRow'), doubledTag = document.getElementById('doubledTag');
+    const doubledTag = document.getElementById('doubledTag');
     const rulesButton = document.getElementById('rulesButton'), rulesDialog = document.getElementById('rulesDialog'), rulesClose = document.getElementById('rulesClose');
     const rulesTitle = document.getElementById('rulesTitle'), rules174 = document.getElementById('rules174'), rulesBlackjack = document.getElementById('rulesBlackjack');
     const actionButtons = [dealButton, hitButton, standButton, splitButton, doubleButton];
@@ -410,7 +415,6 @@
       controls.classList.toggle('with-split', splitVisible);
       controls.classList.toggle('with-double', doubleVisible);
       doubledTag.hidden = !handDoubled[activeHand];
-      scoreRow.hidden = mode !== 'blackjack';
       pointsElement.textContent = String(points);
       const bankCardsName = mode === 'blackjack' ? 'Karten des Dealers' : 'Karten der Bank';
       bankCards.setAttribute('aria-label', bank.length ? `${bankCardsName}: ${holeHidden ? 'eine verdeckte Karte' : handValue(bank)}` : (mode === 'blackjack' ? 'Noch keine Karten des Dealers' : 'Noch keine Karten der Bank'));
@@ -492,7 +496,15 @@
         const total = handValue(cards);
         if (mode === '174') {
           if (total > 21) return 'lose';
-          if (bankTotal > 21 || total > bankTotal) return 'win';
+          if (playerHands.length === 1 && isBlackjack(cards)) {
+            if (bankTotal === 21) return 'lose';
+            roundPoints += 2;
+            return 'blackjack';
+          }
+          if (bankTotal > 21 || total > bankTotal) {
+            roundPoints += 1;
+            return 'win';
+          }
           return 'lose';
         }
         if (total > 21) return 'lose';
@@ -509,15 +521,17 @@
         if (total === bankTotal) return 'push';
         return 'lose';
       });
-      if (mode === 'blackjack') points += roundPoints;
+      points += roundPoints;
       let text;
       if (mode === '174') {
         const total = handValue(playerHands[0]);
-        if (total > 21) text = `<b>Überkauft!</b> ${total} ist zu viel – die Bank gewinnt.`;
+        if (handResults[0] === 'blackjack') text = `<b>Feuer!</b> 21 mit zwei Karten gegen ${bankTotal}.`;
+        else if (total > 21) text = `<b>Überkauft!</b> ${total} ist zu viel – die Bank gewinnt.`;
         else if (bankTotal > 21) text = `<b>Gewonnen!</b> Die Bank überkauft sich mit ${bankTotal}.`;
         else if (total > bankTotal) text = `<b>Gewonnen!</b> ${total} gegen ${bankTotal}.`;
         else if (total === bankTotal) text = `<b>Gleichstand.</b> ${total} gegen ${bankTotal} – die Bank gewinnt.`;
         else text = `<b>Verloren.</b> ${total} gegen ${bankTotal}.`;
+        text += ` <b>${pointsText(roundPoints)}</b>`;
       } else {
         const note = bankTotal > 21 ? `Der Dealer überkauft sich mit ${bankTotal}.` : `Dealer ${bankTotal}.`;
         if (playerHands.length === 1) {
@@ -610,7 +624,7 @@
       render();
       setMessage(mode === 'blackjack'
         ? '<b>Blackjack ohne Guthaben.</b> Komm näher an 21 als der Dealer, ohne zu überbieten. Splitten und Verdoppeln sind erlaubt; am Rundenende gibt es Punkte. Tippe auf „Karten geben“.'
-        : '<b>Willkommen!</b> Komm näher an 21 als die Bank, ohne zu überbieten. Die Bank zieht bis mindestens 17, bei Gleichstand gewinnt sie. Tippe auf „Karten geben“.');
+        : '<b>Willkommen!</b> Komm näher an 21 als die Bank, ohne zu überbieten. Die Bank zieht bis mindestens 17, bei Gleichstand gewinnt sie. Am Rundenende gibt es Punkte. Tippe auf „Karten geben“.');
     }
     function applyMode(nextMode) {
       mode = nextMode;
@@ -620,7 +634,6 @@
       rules174.hidden = mode !== '174';
       rulesBlackjack.hidden = mode !== 'blackjack';
       deckLogo.src = cardLogo();
-      scoreRow.hidden = mode !== 'blackjack';
       resetRound();
     }
     modeButtons.forEach(button => button.addEventListener('click', () => {
