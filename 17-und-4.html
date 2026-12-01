@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#4B8ED8" />
-  <meta name="description" content="17 und 4: Die deutsche Blackjack-Variante mit 32 Skatkarten – ohne Guthaben und ohne Punktezählung." />
+  <meta name="description" content="17 und 4 und die vereinfachte Blackjack-Variante mit 32 bzw. 52 Karten – ohne Guthaben und ohne Punktezählung." />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="application-name" content="Spiele" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -48,6 +48,12 @@
     .dialog-close-x:focus-visible { outline: 3px solid #EF4B3F; outline-offset: 3px; }
     .game { padding: clamp(14px, 4vw, 26px); border: 3px solid #171717; border-radius: 18px; background: var(--panel); box-shadow: 7px 7px 0 #171717; }
     button { border: 0; color: inherit; font: inherit; cursor: pointer; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin-bottom: 16px; background: #171717; border-radius: 10px; }
+    .mode { padding: 10px 6px; border-radius: 10px; color: rgba(255,255,255,.8); background: transparent; font-weight: 700; transition: .2s ease; }
+    .mode.active { color: var(--text); background: var(--panel); box-shadow: 3px 3px 0 var(--red); }
+    .mode:disabled { opacity: .55; cursor: default; }
+    .mode:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+    .rules-content[hidden] { display: none; }
     .hands { display: grid; gap: 14px; margin-bottom: 12px; }
     .hand { position: relative; }
     .hand.bank .cards { padding-right: calc(var(--card-w) + 8px); }
@@ -83,6 +89,8 @@
       header { margin-bottom: 18px; }
       h1 { font-size: clamp(2rem, 9vw, 3rem); }
       .game { padding: 16px; }
+      .mode-switch { gap: 4px; padding: 4px; margin-bottom: 14px; }
+      .mode { padding: 9px 4px; font-size: .92rem; }
       .cards { gap: 5px; min-height: 86px; }
       :root { --card-w: 56px; }
       .message { font-size: .84rem; }
@@ -99,6 +107,8 @@
       header { margin-bottom: 10px; }
       h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); }
       .game { padding: 13px 18px; }
+      .mode-switch { margin-bottom: 8px; padding: 3px; }
+      .mode { padding: 6px; font-size: .8rem; }
       .hands { grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 8px; }
       .cards { gap: 4px; min-height: 68px; }
       :root { --card-w: 46px; }
@@ -131,11 +141,15 @@
     </header>
 
     <section class="game" aria-label="17 und 4">
+      <div class="mode-switch" role="group" aria-label="Variante wählen">
+        <button class="mode active" data-mode="174" type="button">17 und 4</button>
+        <button class="mode" data-mode="blackjack" type="button">Blackjack</button>
+      </div>
       <div class="hands">
         <div class="hand bank">
-          <div class="hand-head"><span>Bank</span><strong id="bankScore">0</strong></div>
+          <div class="hand-head"><span id="bankLabel">Bank</span><strong id="bankScore">0</strong></div>
           <div class="cards" id="bankCards" aria-label="Karten der Bank"></div>
-          <div class="deck" id="deck" aria-hidden="true"><span class="deck-back"></span><span class="deck-back"></span><span class="deck-back"><img class="card-logo" src="icons/17-und-4.svg" alt="" /></span></div>
+          <div class="deck" id="deck" aria-hidden="true"><span class="deck-back"></span><span class="deck-back"></span><span class="deck-back"><img class="card-logo" id="deckLogo" src="icons/17-und-4.svg" alt="" /></span></div>
         </div>
         <div class="hand">
           <div class="hand-head"><span>Du</span><strong id="playerScore">0</strong></div>
@@ -149,13 +163,13 @@
         <button id="standButton" type="button" hidden>Halten</button>
       </div>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.00</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.01</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
 
     <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
       <h2 id="rulesTitle" tabindex="-1" autofocus>Spielregeln: 17 und 4</h2>
       <button class="dialog-close-x" id="rulesClose" type="button" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <div class="rules-content">
+      <div class="rules-content" id="rules174">
         <p>17 und 4 ist die deutsche Variante von Blackjack. Ziel ist es, mit den eigenen Karten näher an 21 Punkte zu kommen als die Bank – ohne 21 zu überschreiten.</p>
 
         <h3>Karten und Werte</h3>
@@ -180,29 +194,65 @@
         <h3>Ohne Punktezählung</h3>
         <p>Es gibt kein Guthaben, keinen Einsatz und keine Rundenzählung. Gespielt wird einfach Runde für Runde – nur die aktuellen Kartenwerte werden angezeigt.</p>
       </div>
+      <div class="rules-content" id="rulesBlackjack" hidden>
+        <p>Die vereinfachte Blackjack-Variante von 17 und 4 – ebenfalls ohne Guthaben, Einsatz und Punktezählung.</p>
+
+        <h3>Karten und Werte</h3>
+        <p>Gespielt wird mit 52 französischen Karten. Die Farben spielen keine Rolle.</p>
+        <ul>
+          <li><b>2 bis 10:</b> der aufgedruckte Wert.</li>
+          <li><b>Bube, Dame, König:</b> jeweils 10 Punkte.</li>
+          <li><b>Ass:</b> 11 oder 1 – es zählt automatisch als 1, wenn die Hand sonst über 21 käme.</li>
+        </ul>
+        <p><b>Blackjack:</b> 21 mit den ersten zwei Karten, also Ass plus 10 oder Bildkarte. Das ist die beste Hand.</p>
+
+        <h3>Spielablauf</h3>
+        <ol>
+          <li>Du und der Dealer erhalten je zwei Karten. Eine Dealer-Karte bleibt verdeckt.</li>
+          <li>Du entscheidest dich für <b>Karte</b> (weitere Karte ziehen) oder <b>Halten</b>. Über 21 verlierst du sofort.</li>
+          <li>Danach deckt der Dealer auf und zieht so lange eine Karte, bis er mindestens <b>17 Punkte</b> hat.</li>
+          <li>Wer näher an 21 liegt, gewinnt. Bei Gleichstand gibt es keinen Gewinner.</li>
+        </ol>
+
+        <h3>Vereinfachte Regeln</h3>
+        <p>Es gibt kein Verdoppeln, Splitten oder Versichern. Auch hier werden keine Punkte gezählt: kein Guthaben, kein Einsatz, keine Rundenzählung – nur die aktuellen Kartenwerte.</p>
+      </div>
     </dialog>
   </main>
 
   <script>
     const SUITS = [{ symbol: '♠', name: 'Pik', red: false }, { symbol: '♥', name: 'Herz', red: true }, { symbol: '♦', name: 'Karo', red: true }, { symbol: '♣', name: 'Kreuz', red: false }];
-    const RANKS = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-    const VALUES = { 7: 7, 8: 8, 9: 9, 10: 10, J: 2, Q: 3, K: 4, A: 11 };
-    const RANK_NAMES = { 7: 'Sieben', 8: 'Acht', 9: 'Neun', 10: 'Zehn', J: 'Bube', Q: 'Dame', K: 'König', A: 'Ass' };
+    const RANKS_174 = ['7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    const VALUES_174 = { 7: 7, 8: 8, 9: 9, 10: 10, J: 2, Q: 3, K: 4, A: 11 };
+    const RANKS_BLACKJACK = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
+    const VALUES_BLACKJACK = { 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9, 10: 10, J: 10, Q: 10, K: 10, A: 11 };
+    const RANK_NAMES = { 2: 'Zwei', 3: 'Drei', 4: 'Vier', 5: 'Fünf', 6: 'Sechs', 7: 'Sieben', 8: 'Acht', 9: 'Neun', 10: 'Zehn', J: 'Bube', Q: 'Dame', K: 'König', A: 'Ass' };
     const message = document.getElementById('message'), bankScore = document.getElementById('bankScore'), playerScore = document.getElementById('playerScore');
-    const bankCards = document.getElementById('bankCards'), playerCards = document.getElementById('playerCards');
+    const bankCards = document.getElementById('bankCards'), playerCards = document.getElementById('playerCards'), bankLabel = document.getElementById('bankLabel');
     const dealButton = document.getElementById('dealButton'), hitButton = document.getElementById('hitButton'), standButton = document.getElementById('standButton');
-    const deckElement = document.getElementById('deck');
+    const deckElement = document.getElementById('deck'), deckLogo = document.getElementById('deckLogo');
+    const modeButtons = Array.from(document.querySelectorAll('.mode'));
     const rulesButton = document.getElementById('rulesButton'), rulesDialog = document.getElementById('rulesDialog'), rulesClose = document.getElementById('rulesClose');
+    const rulesTitle = document.getElementById('rulesTitle'), rules174 = document.getElementById('rules174'), rulesBlackjack = document.getElementById('rulesBlackjack');
     const actionButtons = [dealButton, hitButton, standButton];
     const cardName = card => `${card.suitName} ${RANK_NAMES[card.rank]}`;
+    const cardLogo = () => mode === 'blackjack' ? 'icons/blackjack.svg' : 'icons/17-und-4.svg';
     let focusPending = false;
+    let mode = '174';
     let deck = [], bank = [], player = [], phase = 'idle', holeHidden = false;
 
     function setMessage(html) { message.innerHTML = html; }
-    function handValue(cards) { return cards.reduce((sum, card) => sum + card.value, 0); }
+    function handValue(cards) {
+      let total = 0, aces = 0;
+      cards.forEach(card => { total += card.value; if (card.rank === 'A') aces += 1; });
+      if (mode === 'blackjack') while (total > 21 && aces > 0) { total -= 10; aces -= 1; }
+      return total;
+    }
     function newDeck() {
       const cards = [];
-      SUITS.forEach(suit => RANKS.forEach(rank => cards.push({ rank, suit: suit.symbol, suitName: suit.name, red: suit.red, value: VALUES[rank] })));
+      const ranks = mode === 'blackjack' ? RANKS_BLACKJACK : RANKS_174;
+      const values = mode === 'blackjack' ? VALUES_BLACKJACK : VALUES_174;
+      SUITS.forEach(suit => ranks.forEach(rank => cards.push({ rank, suit: suit.symbol, suitName: suit.name, red: suit.red, value: values[rank] })));
       for (let i = cards.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cards[i], cards[j]] = [cards[j], cards[i]]; }
       return cards;
     }
@@ -211,7 +261,7 @@
       element.setAttribute('role', 'img');
       if (hidden) {
         element.className = 'card back'; element.setAttribute('aria-label', 'Verdeckte Karte');
-        const logo = document.createElement('img'); logo.className = 'card-logo'; logo.src = 'icons/17-und-4.svg'; logo.alt = '';
+        const logo = document.createElement('img'); logo.className = 'card-logo'; logo.src = cardLogo(); logo.alt = '';
         element.appendChild(logo);
         return element;
       }
@@ -263,8 +313,10 @@
       dealButton.hidden = busy;
       hitButton.hidden = phase !== 'player';
       standButton.hidden = phase !== 'player';
+      modeButtons.forEach(button => { button.disabled = busy; });
       dealButton.textContent = phase === 'done' ? 'Neue Runde' : 'Karten geben';
-      bankCards.setAttribute('aria-label', bank.length ? `Karten der Bank: ${holeHidden ? 'eine verdeckte Karte' : handValue(bank)}` : 'Noch keine Karten der Bank');
+      const bankCardsName = mode === 'blackjack' ? 'Karten des Dealers' : 'Karten der Bank';
+      bankCards.setAttribute('aria-label', bank.length ? `${bankCardsName}: ${holeHidden ? 'eine verdeckte Karte' : handValue(bank)}` : (mode === 'blackjack' ? 'Noch keine Karten des Dealers' : 'Noch keine Karten der Bank'));
       playerCards.setAttribute('aria-label', player.length ? `Deine Karten: ${handValue(player)}` : 'Noch keine Karten');
       animateNewCards();
       // Tastaturfokus: Verschwindet der gedrückte Knopf, zur nächsten sichtbaren Hauptaktion wechseln.
@@ -286,7 +338,7 @@
       setTimeout(() => {
         if (phase !== 'dealing') return;
         if (handValue(player) === 21) {
-          setMessage('<b>Feuer!</b> 21 mit zwei Karten – die Bank ist dran.');
+          setMessage(mode === 'blackjack' ? '<b>Blackjack!</b> 21 mit zwei Karten – der Dealer ist dran.' : '<b>Feuer!</b> 21 mit zwei Karten – die Bank ist dran.');
           endPlayerTurn();
         } else {
           phase = 'player'; render();
@@ -319,11 +371,15 @@
       if (phase === 'done') return;
       phase = 'done'; holeHidden = false;
       const playerTotal = handValue(player), bankTotal = handValue(bank);
+      const bankWins = mode === 'blackjack' ? 'der Dealer gewinnt' : 'die Bank gewinnt';
+      const bankBusts = mode === 'blackjack' ? 'Der Dealer' : 'Die Bank';
       let text;
-      if (playerTotal > 21) text = `<b>Überkauft!</b> ${playerTotal} ist zu viel – die Bank gewinnt.`;
-      else if (bankTotal > 21) text = `<b>Gewonnen!</b> Die Bank überkauft sich mit ${bankTotal}.`;
+      if (playerTotal > 21) text = `<b>Überkauft!</b> ${playerTotal} ist zu viel – ${bankWins}.`;
+      else if (bankTotal > 21) text = `<b>Gewonnen!</b> ${bankBusts} überkauft sich mit ${bankTotal}.`;
       else if (playerTotal > bankTotal) text = `<b>Gewonnen!</b> ${playerTotal} gegen ${bankTotal}.`;
-      else if (playerTotal === bankTotal) text = `<b>Gleichstand.</b> ${playerTotal} gegen ${bankTotal} – die Bank gewinnt.`;
+      else if (playerTotal === bankTotal) text = mode === 'blackjack'
+        ? `<b>Unentschieden.</b> ${playerTotal} gegen ${bankTotal} – niemand gewinnt.`
+        : `<b>Gleichstand.</b> ${playerTotal} gegen ${bankTotal} – die Bank gewinnt.`;
       else text = `<b>Verloren.</b> ${playerTotal} gegen ${bankTotal}.`;
       render();
       setMessage(text);
@@ -338,7 +394,7 @@
         setMessage(`<b>Überkauft!</b> ${cardName(card)} – ${total} ist zu viel.`);
         endPlayerTurn();
       } else if (total === 21) {
-        setMessage(`<b>21!</b> ${cardName(card)} – die Bank ist dran.`);
+        setMessage(`<b>21!</b> ${cardName(card)} – ${mode === 'blackjack' ? 'der Dealer' : 'die Bank'} ist dran.`);
         endPlayerTurn();
       } else {
         setMessage(`<b>${cardName(card)} – du hast ${total}.</b> Noch eine Karte oder halten?`);
@@ -346,16 +402,38 @@
     }
     function stand() {
       if (phase !== 'player') return;
-      setMessage('<b>Du hältst.</b> Die Bank deckt auf.');
+      setMessage(mode === 'blackjack' ? '<b>Du hältst.</b> Der Dealer deckt auf.' : '<b>Du hältst.</b> Die Bank deckt auf.');
       endPlayerTurn();
     }
+    function resetRound() {
+      deck = []; bank = []; player = []; holeHidden = false; phase = 'idle';
+      bankCards.dataset.count = '0'; playerCards.dataset.count = '0';
+      render();
+      setMessage(mode === 'blackjack'
+        ? '<b>Blackjack ohne Punkte.</b> Komm näher an 21 als der Dealer, ohne zu überbieten. Der Dealer zieht bis mindestens 17, bei Gleichstand gibt es keinen Gewinner. Tippe auf „Karten geben“.'
+        : '<b>Willkommen!</b> Komm näher an 21 als die Bank, ohne zu überbieten. Die Bank zieht bis mindestens 17, bei Gleichstand gewinnt sie. Tippe auf „Karten geben“.');
+    }
+    function applyMode(nextMode) {
+      mode = nextMode;
+      modeButtons.forEach(button => button.classList.toggle('active', button.dataset.mode === mode));
+      bankLabel.textContent = mode === 'blackjack' ? 'Dealer' : 'Bank';
+      rulesTitle.textContent = mode === 'blackjack' ? 'Spielregeln: Blackjack' : 'Spielregeln: 17 und 4';
+      rules174.hidden = mode !== '174';
+      rulesBlackjack.hidden = mode !== 'blackjack';
+      deckLogo.src = cardLogo();
+      resetRound();
+    }
+    modeButtons.forEach(button => button.addEventListener('click', () => {
+      if (button.dataset.mode === mode) return;
+      applyMode(button.dataset.mode);
+    }));
     dealButton.addEventListener('click', startRound);
     hitButton.addEventListener('click', hit);
     standButton.addEventListener('click', stand);
     rulesButton.addEventListener('click', () => rulesDialog.showModal());
     rulesClose.addEventListener('click', () => rulesDialog.close());
     rulesDialog.addEventListener('click', event => { if (event.target === rulesDialog) rulesDialog.close(); });
-    render();
+    applyMode('174');
   </script>
   <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>
