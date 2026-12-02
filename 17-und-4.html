@@ -192,7 +192,7 @@
         <button id="doubleButton" type="button" aria-label="Einsatz verdoppeln" hidden>Verdoppeln</button>
       </div>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.04</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.05</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
 
     <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
@@ -210,7 +210,8 @@
           <li><b>König:</b> 4 Punkte.</li>
           <li><b>Ass:</b> immer 11 Punkte – es wird nicht auf 1 heruntergezählt.</li>
         </ul>
-        <p><b>Feuer:</b> 21 mit den ersten zwei Karten, zum Beispiel Ass plus Zehn. Das ist die beste Hand.</p>
+        <p><b>Feuer:</b> 21 mit den ersten zwei Karten, zum Beispiel Ass plus Zehn.</p>
+        <p><b>Zwei Asse:</b> Zwei Asse als erste zwei Karten gewinnen, obwohl sie zusammen 22 zählen. Das ist die beste Hand – sie schlägt auch Feuer. Hat auch die Bank zwei Asse, gewinnt die Bank.</p>
 
         <h3>Spielablauf</h3>
         <ol>
@@ -224,6 +225,7 @@
         <ul>
           <li><b>Sieg:</b> +1 Punkt.</li>
           <li><b>Feuer (21 mit zwei Karten):</b> +2 Punkte.</li>
+          <li><b>Zwei Asse:</b> +2 Punkte.</li>
           <li><b>Gleichstand oder verloren:</b> 0 Punkte.</li>
         </ul>
         <p>Die Punkte der Runde werden am Ende angezeigt und zum Punktestand addiert. Es gibt kein Guthaben und keinen Einsatz.</p>
@@ -355,6 +357,8 @@
     }
     const activeCards = () => playerHands[activeHand] || [];
     const isBlackjack = cards => cards.length === 2 && handValue(cards) === 21;
+    // 17 und 4: Zwei Asse als erste zwei Karten gewinnen, obwohl sie zusammen 22 zählen.
+    const isTwoAces = cards => mode === '174' && cards.length === 2 && cards[0].rank === 'A' && cards[1].rank === 'A';
     // Splitten und Verdoppeln gibt es nur in der Blackjack-Variante.
     function canSplit() {
       const cards = activeCards();
@@ -440,7 +444,11 @@
       render();
       setTimeout(() => {
         if (phase !== 'dealing') return;
-        if (handValue(playerHands[0]) === 21) {
+        if (isTwoAces(playerHands[0])) {
+          handDone[0] = true;
+          setMessage('<b>Zwei Asse!</b> Das gewinnt – die Bank deckt auf.');
+          finishActiveHand();
+        } else if (handValue(playerHands[0]) === 21) {
           handDone[0] = true;
           setMessage(mode === 'blackjack' ? '<b>Blackjack!</b> 21 mit zwei Karten – der Dealer ist dran.' : '<b>Feuer!</b> 21 mit zwei Karten – die Bank ist dran.');
           finishActiveHand();
@@ -473,7 +481,7 @@
     }
     function bankTurn() {
       phase = 'bank'; holeHidden = false; render();
-      // Sind alle Hände überkauft, deckt die Bank nur auf und zieht nicht mehr.
+      // Sind alle Hände überkauft oder hat der Spieler zwei Asse, deckt die Bank nur auf und zieht nicht mehr.
       const allBust = playerHands.every(cards => handValue(cards) > 21);
       if (allBust) { setTimeout(finishRound, 700); return; }
       const draw = () => {
@@ -495,7 +503,13 @@
       handResults = playerHands.map((cards, index) => {
         const total = handValue(cards);
         if (mode === '174') {
-          if (total > 21) return 'lose';
+          // Zwei Asse schlagen jede Hand; haben beide Seiten zwei Asse, gewinnt wie bei jedem Gleichstand die Bank.
+          if (isTwoAces(cards)) {
+            if (isTwoAces(bank)) return 'lose';
+            roundPoints += 2;
+            return 'blackjack';
+          }
+          if (total > 21 || isTwoAces(bank)) return 'lose';
           if (playerHands.length === 1 && isBlackjack(cards)) {
             if (bankTotal === 21) return 'lose';
             roundPoints += 2;
@@ -525,8 +539,10 @@
       let text;
       if (mode === '174') {
         const total = handValue(playerHands[0]);
-        if (handResults[0] === 'blackjack') text = `<b>Feuer!</b> 21 mit zwei Karten gegen ${bankTotal}.`;
+        if (isTwoAces(playerHands[0])) text = isTwoAces(bank) ? '<b>Zwei Asse auf beiden Seiten.</b> Bei Gleichstand gewinnt die Bank.' : '<b>Zwei Asse!</b> Das schlägt jede Hand der Bank.';
+        else if (handResults[0] === 'blackjack') text = `<b>Feuer!</b> 21 mit zwei Karten gegen ${bankTotal}.`;
         else if (total > 21) text = `<b>Überkauft!</b> ${total} ist zu viel – die Bank gewinnt.`;
+        else if (isTwoAces(bank)) text = '<b>Verloren.</b> Die Bank hat zwei Asse – das schlägt jede Hand.';
         else if (bankTotal > 21) text = `<b>Gewonnen!</b> Die Bank überkauft sich mit ${bankTotal}.`;
         else if (total > bankTotal) text = `<b>Gewonnen!</b> ${total} gegen ${bankTotal}.`;
         else if (total === bankTotal) text = `<b>Gleichstand.</b> ${total} gegen ${bankTotal} – die Bank gewinnt.`;
