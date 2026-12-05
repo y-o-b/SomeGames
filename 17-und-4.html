@@ -51,7 +51,8 @@
     .mode-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 5px; margin-bottom: 16px; background: #171717; border-radius: 10px; }
     .mode { padding: 10px 4px; border-radius: 10px; color: rgba(255,255,255,.8); background: transparent; font-size: .92rem; font-weight: 700; transition: .2s ease; }
     .mode.active { color: var(--text); background: var(--panel); box-shadow: 3px 3px 0 var(--red); }
-    .mode:disabled { opacity: .55; cursor: default; }
+    .mode:disabled { cursor: default; }
+    .mode:disabled:not(.active) { opacity: .55; }
     .mode:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
     .rules-content[hidden] { display: none; }
     .score { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 12px; padding: 6px 10px; border: 2px solid #171717; border-radius: 10px; color: var(--muted); font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
@@ -199,7 +200,7 @@
         <button id="doubleButton" type="button" aria-label="Einsatz verdoppeln" hidden>Verdoppeln</button>
       </div>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.07</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.08</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
 
     <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
