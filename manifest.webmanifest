@@ -2,7 +2,7 @@
   "id": "./",
   "name": "LittleGames",
   "short_name": "Spiele",
-  "version": "3.13",
+  "version": "3.14",
   "description": "Kleine Spiele für zwischendurch: Tic Tac Toe, Memory, Solitär, Detektor, 17 und 4 und Schiebepuzzle.",
   "lang": "de",
   "dir": "ltr",

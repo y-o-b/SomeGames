@@ -216,7 +216,7 @@
         <button id="doubleButton" type="button" aria-label="Einsatz verdoppeln" hidden>Verdoppeln</button>
       </div>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.13</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.14</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
 
     <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
@@ -659,16 +659,29 @@
     }
     function bankTurn() {
       phase = 'bank'; holeHidden = false; render();
+      const holder = mode === 'blackjack' ? 'Der Dealer' : 'Die Bank';
+      const hold = total => {
+        setMessage(`<b>${holder} hält bei ${total}.</b>`);
+        setTimeout(finishRound, 650);
+      };
       if (mode === 'dice') {
         const allBust = handValue(playerHands[0]) > 21;
         if (allBust) { setTimeout(finishRound, 700); return; }
+        if (handValue(bank) >= 17) {
+          if (handValue(bank) <= 21) hold(handValue(bank));
+          else setTimeout(finishRound, 650);
+          return;
+        }
         const roll = () => {
           if (phase !== 'bank') return;
-          if (handValue(bank) < 17) {
-            bank.push(rollDie());
-            render();
-            setTimeout(roll, 650);
-          } else finishRound();
+          bank.push(rollDie());
+          render();
+          if (handValue(bank) >= 17) {
+            if (handValue(bank) <= 21) hold(handValue(bank));
+            else setTimeout(finishRound, 650);
+            return;
+          }
+          setTimeout(roll, 650);
         };
         setTimeout(roll, 650);
         return;
@@ -676,13 +689,21 @@
       // Sind alle Hände überkauft oder hat der Spieler zwei Asse, deckt die Bank nur auf und zieht nicht mehr.
       const allBust = playerHands.every(cards => handValue(cards) > 21);
       if (allBust) { setTimeout(finishRound, 700); return; }
+      if (handValue(bank) >= 17) {
+        if (handValue(bank) <= 21) hold(handValue(bank));
+        else setTimeout(finishRound, 650);
+        return;
+      }
       const draw = () => {
         if (phase !== 'bank') return;
-        if (handValue(bank) < 17) {
-          bank.push(deck.pop());
-          render();
-          setTimeout(draw, 650);
-        } else finishRound();
+        bank.push(deck.pop());
+        render();
+        if (handValue(bank) >= 17) {
+          if (handValue(bank) <= 21) hold(handValue(bank));
+          else setTimeout(finishRound, 650);
+          return;
+        }
+        setTimeout(draw, 650);
       };
       setTimeout(draw, 650);
     }
