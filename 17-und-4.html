@@ -200,7 +200,7 @@
         <button id="doubleButton" type="button" aria-label="Einsatz verdoppeln" hidden>Verdoppeln</button>
       </div>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.09</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.10</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
 
     <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
@@ -279,7 +279,7 @@
 
         <h3>Spielablauf</h3>
         <ol>
-          <li>Du und die Bank starten mit je vier Würfeln. Alle Bankwürfel bleiben verdeckt. Auch der Startwurf kann bereits über 21 liegen.</li>
+          <li>Du und die Bank starten mit je vier Würfeln. Nur der letzte Bankwürfel bleibt verdeckt. Auch der Startwurf kann bereits über 21 liegen.</li>
           <li>Du entscheidest dich für <b>Würfeln</b> (einen weiteren Würfel werfen) oder <b>Halten</b>. Über 21 verlierst du sofort.</li>
           <li>Danach deckt die Bank auf und würfelt, bis sie mindestens <b>17 Punkte</b> hat.</li>
           <li>Wer näher an 21 liegt, gewinnt. Bei Gleichstand gewinnt die Bank.</li>
@@ -412,11 +412,11 @@
       element.appendChild(face);
       return element;
     }
-    function drawDice(container, dice, hideAll = false) {
+    function drawDice(container, dice, hideLast = false) {
       const previous = Number(container.dataset.count || 0);
       container.replaceChildren();
       dice.forEach((die, index) => {
-        const element = dieElement(die.value, hideAll);
+        const element = dieElement(die.value, hideLast && index === dice.length - 1);
         if (index >= previous) element.classList.add('new-die');
         container.appendChild(element);
       });
@@ -508,7 +508,7 @@
       pointsElement.textContent = String(points);
       const bankCardsName = mode === 'blackjack' ? 'Karten des Dealers' : mode === 'dice' ? 'Würfel der Bank' : 'Karten der Bank';
       const bankEmptyName = mode === 'blackjack' ? 'Noch keine Karten des Dealers' : mode === 'dice' ? 'Noch keine Würfel der Bank' : 'Noch keine Karten der Bank';
-      const hiddenName = mode === 'dice' ? 'alle Würfel verdeckt' : 'eine verdeckte Karte';
+      const hiddenName = mode === 'dice' ? 'der letzte Würfel verdeckt' : 'eine verdeckte Karte';
       bankCards.setAttribute('aria-label', bank.length ? `${bankCardsName}: ${holeHidden ? hiddenName : handValue(bank)}` : bankEmptyName);
       const handText = playerHands.map((hand, index) => `${playerHands.length > 1 ? `Hand ${index + 1}: ` : ''}${hand.length ? handValue(hand) : 'leer'}`).join(', ');
       const playerItemsName = mode === 'dice' ? 'Deine Würfel' : 'Deine Karten';
