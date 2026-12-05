@@ -200,7 +200,7 @@
         <button id="doubleButton" type="button" aria-label="Einsatz verdoppeln" hidden>Verdoppeln</button>
       </div>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.11</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.12</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
 
     <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
@@ -282,16 +282,16 @@
           <li>Du und die Bank starten mit je vier Würfeln. Nur der letzte Bankwürfel bleibt verdeckt. Auch der Startwurf kann bereits über 21 liegen.</li>
           <li>Du entscheidest dich für <b>Würfeln</b> (einen weiteren Würfel werfen) oder <b>Halten</b>. Über 21 verlierst du sofort.</li>
           <li>Danach deckt die Bank auf und würfelt, bis sie mindestens <b>17 Punkte</b> hat.</li>
-          <li>Wer näher an 21 liegt, gewinnt. Bei Gleichstand gewinnt die Bank.</li>
+          <li>Wer näher an 21 liegt, gewinnt. Bei gleicher Augenzahl gewinnt, wer weniger Würfel gebraucht hat; ist auch die Würfelzahl gleich, gewinnt die Bank.</li>
         </ol>
 
         <h3>Punkte</h3>
         <ul>
           <li><b>Sieg:</b> +1 Punkt.</li>
           <li><b>Genau 21:</b> +2 Punkte.</li>
-          <li><b>Gleichstand oder verloren:</b> 0 Punkte.</li>
+          <li><b>Niederlage oder Gleichstand mit gleich vielen Würfeln:</b> 0 Punkte.</li>
         </ul>
-        <p>Es gibt kein Guthaben, keinen Einsatz und kein Splitten oder Verdoppeln. Die Punkte der Runde werden am Ende angezeigt und zum Punktestand addiert.</p>
+        <p>Ein Gleichstand mit weniger Würfeln zählt als Sieg – also +1 Punkt, bei genau 21 +2 Punkte. Es gibt kein Guthaben, keinen Einsatz und kein Splitten oder Verdoppeln.</p>
       </div>
     </dialog>
   </main>
@@ -634,9 +634,16 @@
       handResults = playerHands.map((cards, index) => {
         const total = handValue(cards);
         if (mode === 'dice') {
+          const playerDiceCount = playerHands[0].length, bankDiceCount = bank.length;
           if (total > 21) return 'lose';
+          if (total === bankTotal) {
+            if (playerDiceCount < bankDiceCount) {
+              roundPoints += total === 21 ? 2 : 1;
+              return 'win';
+            }
+            return 'lose';
+          }
           if (total === 21) {
-            if (bankTotal === 21) return 'lose';
             roundPoints += 2;
             return 'win';
           }
@@ -683,8 +690,13 @@
       let text;
       if (mode === 'dice') {
         const total = handValue(playerHands[0]);
+        const playerDiceCount = playerHands[0].length, bankDiceCount = bank.length;
         if (total > 21) text = `<b>Überkauft!</b> ${total} ist zu viel – die Bank gewinnt.`;
-        else if (total === bankTotal) text = `<b>Gleichstand.</b> ${total} gegen ${bankTotal} – die Bank gewinnt.`;
+        else if (total === bankTotal) {
+          if (playerDiceCount < bankDiceCount) text = `<b>Gleichstand.</b> ${total} gegen ${bankTotal} – du gewinnst mit ${playerDiceCount} statt ${bankDiceCount} Würfeln.`;
+          else if (playerDiceCount > bankDiceCount) text = `<b>Gleichstand.</b> ${total} gegen ${bankTotal} – die Bank gewinnt mit ${bankDiceCount} statt ${playerDiceCount} Würfeln.`;
+          else text = `<b>Gleichstand.</b> ${total} gegen ${bankTotal} – die Bank gewinnt.`;
+        }
         else if (total === 21) text = `<b>21!</b> Perfekt – ${total} gegen ${bankTotal}.`;
         else if (bankTotal > 21) text = `<b>Gewonnen!</b> Die Bank überbietet sich mit ${bankTotal}.`;
         else if (total > bankTotal) text = `<b>Gewonnen!</b> ${total} gegen ${bankTotal}.`;
@@ -812,7 +824,7 @@
       setMessage(mode === 'blackjack'
         ? '<b>Blackjack ohne Guthaben.</b> Komm näher an 21 als der Dealer, ohne zu überbieten. Splitten und Verdoppeln sind erlaubt; am Rundenende gibt es Punkte. Tippe auf „Karten geben“.'
         : mode === 'dice'
-          ? '<b>Würfel-17 und 4.</b> Du und die Bank starten mit vier Würfeln. Komm näher an 21, ohne zu überbieten; die Bank würfelt bis mindestens 17. Bei Gleichstand gewinnt sie. Tippe auf „Würfel werfen“.'
+          ? '<b>Würfel-17 und 4.</b> Du und die Bank starten mit vier Würfeln. Komm näher an 21, ohne zu überbieten; die Bank würfelt bis mindestens 17. Bei gleicher Augenzahl gewinnt, wer weniger Würfel brauchte. Tippe auf „Würfel werfen“.'
           : '<b>Willkommen!</b> Komm näher an 21 als die Bank, ohne zu überbieten. Die Bank zieht bis mindestens 17, bei Gleichstand gewinnt sie. Am Rundenende gibt es Punkte. Tippe auf „Karten geben“.');
     }
     function applyMode(nextMode) {
