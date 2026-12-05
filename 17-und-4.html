@@ -55,9 +55,21 @@
     .mode:disabled:not(.active) { opacity: .55; }
     .mode:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
     .rules-content[hidden] { display: none; }
-    .score { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 12px; padding: 6px 10px; border: 2px solid #171717; border-radius: 10px; color: var(--muted); font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-    .score strong { color: var(--text); font-size: 1.15rem; letter-spacing: 0; }
+    .score { display: flex; align-items: center; gap: 8px; margin: 0 2px 12px; padding: 6px 10px; border: 2px solid #171717; border-radius: 10px; color: var(--muted); font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .score strong { margin-left: auto; color: var(--text); font-size: 1.15rem; letter-spacing: 0; }
     .score[hidden] { display: none; }
+    .stats-link { padding: 3px 7px; border: 2px solid #171717; border-radius: 6px; color: var(--text); background: #FFFFFF; font-size: .66rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
+    .stats-link:active { transform: translate(1px, 1px); }
+    .stats-link:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+    .stats-link[hidden] { display: none; }
+    .dice-stats { margin: 10px 0 4px; }
+    .stat-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .stat-row .die { width: 34px; height: 34px; padding: 4px; border-width: 2px; border-radius: 7px; box-shadow: 1px 1px 0 #171717; }
+    .stat-bar { height: 14px; overflow: hidden; border: 2px solid #171717; border-radius: 7px; background: #F1F1F1; }
+    .stat-bar span { display: block; height: 100%; background: var(--red); }
+    .stat-count { min-width: 5.2em; color: var(--muted); font-size: .78rem; font-variant-numeric: tabular-nums; text-align: right; }
+    .stat-count b { color: var(--text); font-size: .95rem; }
+    .stats-total { margin: 10px 0 0; color: var(--muted); font-size: .82rem; font-weight: 800; text-align: center; }
     .hands { display: grid; gap: 14px; margin-bottom: 12px; }
     .hand { position: relative; }
     .hand.bank .cards { padding-right: calc(var(--card-w) + 8px); }
@@ -179,7 +191,11 @@
         <button class="mode" data-mode="174" type="button">17 und 4</button>
         <button class="mode" data-mode="blackjack" type="button">Blackjack</button>
       </div>
-      <div class="score" id="scoreRow"><span>Punkte</span><strong id="points">0</strong></div>
+      <div class="score" id="scoreRow">
+        <span>Punkte</span>
+        <strong id="points">0</strong>
+        <button class="stats-link" id="statsButton" type="button" aria-haspopup="dialog" hidden>Statistik</button>
+      </div>
       <div class="hands">
         <div class="hand bank">
           <div class="hand-head"><span id="bankLabel">Bank</span><strong id="bankScore">0</strong></div>
@@ -200,7 +216,7 @@
         <button id="doubleButton" type="button" aria-label="Einsatz verdoppeln" hidden>Verdoppeln</button>
       </div>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.12</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.13</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
 
     <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
@@ -294,6 +310,16 @@
         <p>Ein Gleichstand mit weniger Würfeln zählt als Sieg – also +1 Punkt, bei genau 21 +2 Punkte. Es gibt kein Guthaben, keinen Einsatz und kein Splitten oder Verdoppeln.</p>
       </div>
     </dialog>
+
+    <dialog class="rules-dialog stats-dialog" id="statsDialog" aria-labelledby="statsTitle">
+      <h2 id="statsTitle" tabindex="-1">Würfelstatistik</h2>
+      <button class="dialog-close-x" id="statsClose" type="button" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="rules-content stats-content">
+        <p>Alle Würfe aus allen Runden – gespeichert auf diesem Gerät.</p>
+        <div class="dice-stats" id="diceStats"></div>
+        <p class="stats-total" id="statsTotal">0 Würfe insgesamt</p>
+      </div>
+    </dialog>
   </main>
 
   <script>
@@ -311,6 +337,7 @@
     const doubledTag = document.getElementById('doubledTag');
     const rulesButton = document.getElementById('rulesButton'), rulesDialog = document.getElementById('rulesDialog'), rulesClose = document.getElementById('rulesClose');
     const rulesTitle = document.getElementById('rulesTitle'), rules174 = document.getElementById('rules174'), rulesBlackjack = document.getElementById('rulesBlackjack'), rulesDice = document.getElementById('rulesDice');
+    const statsButton = document.getElementById('statsButton'), statsDialog = document.getElementById('statsDialog'), statsClose = document.getElementById('statsClose'), diceStatsElement = document.getElementById('diceStats'), statsTotal = document.getElementById('statsTotal');
     const actionButtons = [dealButton, hitButton, standButton, splitButton, doubleButton];
     const cardName = card => `${card.suitName} ${RANK_NAMES[card.rank]}`;
     const cardLogo = () => mode === 'blackjack' ? 'icons/blackjack.svg' : 'icons/17-und-4.svg';
@@ -319,6 +346,18 @@
     let deck = [], bank = [], phase = 'idle', holeHidden = false;
     let playerHands = [[]], activeHand = 0, handDone = [false], handCounts = [0], handStakes = [1], handDoubled = [false], handResults = [];
     let points = 0;
+    const STATS_KEY = 'y-o-b.17und4.dice.stats.v1';
+    let diceStats = [0, 0, 0, 0, 0, 0];
+    try {
+      const saved = JSON.parse(localStorage.getItem(STATS_KEY) || 'null');
+      if (Array.isArray(saved) && saved.length === 6 && saved.every(value => Number.isFinite(value) && value >= 0)) {
+        diceStats = saved.map(value => Math.round(value));
+      }
+    } catch (error) { console.warn('Würfelstatistik konnte nicht geladen werden.', error); }
+    function saveDiceStats() {
+      try { localStorage.setItem(STATS_KEY, JSON.stringify(diceStats)); }
+      catch (error) { console.warn('Würfelstatistik konnte nicht gespeichert werden.', error); }
+    }
 
     function setMessage(html) { message.innerHTML = html; }
     function handValue(cards) {
@@ -383,7 +422,28 @@
       document.querySelectorAll('.card.new').forEach((card, index) => { card.classList.remove('new'); animateDeal(card, index * 190); });
     }
     function rollDie() {
-      return { value: 1 + Math.floor(Math.random() * 6), die: true };
+      const value = 1 + Math.floor(Math.random() * 6);
+      diceStats[value - 1] += 1;
+      saveDiceStats();
+      return { value, die: true };
+    }
+    function renderStats() {
+      diceStatsElement.replaceChildren();
+      const total = diceStats.reduce((sum, count) => sum + count, 0);
+      diceStats.forEach((count, index) => {
+        const row = document.createElement('div');
+        row.className = 'stat-row';
+        const die = dieElement(index + 1, false);
+        const bar = document.createElement('div'); bar.className = 'stat-bar';
+        const fill = document.createElement('span');
+        fill.style.width = total ? `${(count / total) * 100}%` : '0%';
+        bar.appendChild(fill);
+        const countElement = document.createElement('span'); countElement.className = 'stat-count';
+        countElement.innerHTML = `<b>${count}</b>${total ? ` · ${Math.round((count / total) * 100)} %` : ''}`;
+        row.append(die, bar, countElement);
+        diceStatsElement.appendChild(row);
+      });
+      statsTotal.textContent = `${total} ${total === 1 ? 'Wurf' : 'Würfe'} insgesamt`;
     }
     function dieElement(value, hidden) {
       const element = document.createElement('div');
@@ -506,6 +566,7 @@
       controls.classList.toggle('with-double', doubleVisible);
       doubledTag.hidden = !handDoubled[activeHand];
       pointsElement.textContent = String(points);
+      statsButton.hidden = mode !== 'dice';
       const bankCardsName = mode === 'blackjack' ? 'Karten des Dealers' : mode === 'dice' ? 'Würfel der Bank' : 'Karten der Bank';
       const bankEmptyName = mode === 'blackjack' ? 'Noch keine Karten des Dealers' : mode === 'dice' ? 'Noch keine Würfel der Bank' : 'Noch keine Karten der Bank';
       const hiddenName = mode === 'dice' ? 'der letzte Würfel verdeckt' : 'eine verdeckte Karte';
@@ -852,6 +913,9 @@
     rulesButton.addEventListener('click', () => rulesDialog.showModal());
     rulesClose.addEventListener('click', () => rulesDialog.close());
     rulesDialog.addEventListener('click', event => { if (event.target === rulesDialog) rulesDialog.close(); });
+    statsButton.addEventListener('click', () => { renderStats(); statsDialog.showModal(); });
+    statsClose.addEventListener('click', () => statsDialog.close());
+    statsDialog.addEventListener('click', event => { if (event.target === statsDialog) statsDialog.close(); });
     applyMode('dice');
   </script>
   <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
