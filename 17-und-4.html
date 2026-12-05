@@ -199,7 +199,7 @@
         <button id="doubleButton" type="button" aria-label="Einsatz verdoppeln" hidden>Verdoppeln</button>
       </div>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.06</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.07</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
 
     <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
@@ -278,7 +278,7 @@
 
         <h3>Spielablauf</h3>
         <ol>
-          <li>Du und die Bank starten mit je zwei Würfeln. Ein Bankwürfel bleibt verdeckt.</li>
+          <li>Du und die Bank starten mit je vier Würfeln. Ein Bankwürfel bleibt verdeckt. Auch der Startwurf kann bereits über 21 liegen.</li>
           <li>Du entscheidest dich für <b>Würfeln</b> (einen weiteren Würfel werfen) oder <b>Halten</b>. Über 21 verlierst du sofort.</li>
           <li>Danach deckt die Bank auf und würfelt, bis sie mindestens <b>17 Punkte</b> hat.</li>
           <li>Wer näher an 21 liegt, gewinnt. Bei Gleichstand gewinnt die Bank.</li>
@@ -530,13 +530,27 @@
       bankCards.dataset.count = '0';
       if (mode === 'dice') {
         deck = [];
-        playerHands[0].push(rollDie()); bank.push(rollDie()); playerHands[0].push(rollDie()); bank.push(rollDie());
+        for (let i = 0; i < 4; i++) {
+          playerHands[0].push(rollDie());
+          bank.push(rollDie());
+        }
         setMessage('<b>Würfel werden geworfen …</b>');
         render();
         setTimeout(() => {
           if (phase !== 'dealing') return;
-          phase = 'player'; render();
-          setMessage('<b>Du bist am Zug.</b> Würfeln oder halten?');
+          const total = handValue(playerHands[0]);
+          if (total > 21) {
+            handDone[0] = true;
+            setMessage(`<b>Überkauft!</b> ${total} ist zu viel – die Bank gewinnt.`);
+            finishActiveHand();
+          } else if (total === 21) {
+            handDone[0] = true;
+            setMessage('<b>21!</b> Perfekt – die Bank ist dran.');
+            finishActiveHand();
+          } else {
+            phase = 'player'; render();
+            setMessage('<b>Du bist am Zug.</b> Würfeln oder halten?');
+          }
         }, 950);
         return;
       }
@@ -797,7 +811,7 @@
       setMessage(mode === 'blackjack'
         ? '<b>Blackjack ohne Guthaben.</b> Komm näher an 21 als der Dealer, ohne zu überbieten. Splitten und Verdoppeln sind erlaubt; am Rundenende gibt es Punkte. Tippe auf „Karten geben“.'
         : mode === 'dice'
-          ? '<b>Würfel-17 und 4.</b> Komm näher an 21 als die Bank, ohne zu überbieten. Die Bank würfelt bis mindestens 17, bei Gleichstand gewinnt sie. Am Rundenende gibt es Punkte. Tippe auf „Würfel werfen“.'
+          ? '<b>Würfel-17 und 4.</b> Du und die Bank starten mit vier Würfeln. Komm näher an 21, ohne zu überbieten; die Bank würfelt bis mindestens 17. Bei Gleichstand gewinnt sie. Tippe auf „Würfel werfen“.'
           : '<b>Willkommen!</b> Komm näher an 21 als die Bank, ohne zu überbieten. Die Bank zieht bis mindestens 17, bei Gleichstand gewinnt sie. Am Rundenende gibt es Punkte. Tippe auf „Karten geben“.');
     }
     function applyMode(nextMode) {
