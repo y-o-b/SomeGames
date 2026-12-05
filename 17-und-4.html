@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#4B8ED8" />
-  <meta name="description" content="17 und 4, Blackjack und die Würfelvariante – mit Punkten, Blackjack mit Splitten und Verdoppeln." />
+  <meta name="description" content="Würfel-17 und 4 als Standardvariante, dazu Karten-17-und-4 und Blackjack – mit Punkten." />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="application-name" content="Spiele" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -175,9 +175,9 @@
 
     <section class="game" aria-label="17 und 4">
       <div class="mode-switch" role="group" aria-label="Variante wählen">
-        <button class="mode active" data-mode="174" type="button">17 und 4</button>
+        <button class="mode active" data-mode="dice" type="button">Würfel</button>
+        <button class="mode" data-mode="174" type="button">17 und 4</button>
         <button class="mode" data-mode="blackjack" type="button">Blackjack</button>
-        <button class="mode" data-mode="dice" type="button">Würfel</button>
       </div>
       <div class="score" id="scoreRow"><span>Punkte</span><strong id="points">0</strong></div>
       <div class="hands">
@@ -200,11 +200,11 @@
         <button id="doubleButton" type="button" aria-label="Einsatz verdoppeln" hidden>Verdoppeln</button>
       </div>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.10</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.11</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
 
     <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
-      <h2 id="rulesTitle" tabindex="-1" autofocus>Spielregeln: 17 und 4</h2>
+      <h2 id="rulesTitle" tabindex="-1" autofocus>Spielregeln: Würfel</h2>
       <button class="dialog-close-x" id="rulesClose" type="button" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <div class="rules-content" id="rules174">
         <p>17 und 4 ist die deutsche Variante von Blackjack. Ziel ist es, mit den eigenen Karten näher an 21 Punkte zu kommen als die Bank – ohne 21 zu überschreiten.</p>
@@ -315,7 +315,7 @@
     const cardName = card => `${card.suitName} ${RANK_NAMES[card.rank]}`;
     const cardLogo = () => mode === 'blackjack' ? 'icons/blackjack.svg' : 'icons/17-und-4.svg';
     let focusPending = false;
-    let mode = '174';
+    let mode = 'dice';
     let deck = [], bank = [], phase = 'idle', holeHidden = false;
     let playerHands = [[]], activeHand = 0, handDone = [false], handCounts = [0], handStakes = [1], handDoubled = [false], handResults = [];
     let points = 0;
@@ -840,7 +840,7 @@
     rulesButton.addEventListener('click', () => rulesDialog.showModal());
     rulesClose.addEventListener('click', () => rulesDialog.close());
     rulesDialog.addEventListener('click', event => { if (event.target === rulesDialog) rulesDialog.close(); });
-    applyMode('174');
+    applyMode('dice');
   </script>
   <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>

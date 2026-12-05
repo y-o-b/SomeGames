@@ -1,9 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <title>17 und 4</title>
   <rect width="128" height="128" rx="24" fill="#4b8ed8"/>
-  <g transform="rotate(-7 64 64)">
-    <rect x="27" y="12" width="74" height="104" rx="11" fill="#ffffff" stroke="#171717" stroke-width="6"/>
-    <text x="64" y="61" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="bold" text-anchor="middle" fill="#171717">17</text>
-    <text x="64" y="96" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" text-anchor="middle" fill="#ef4b3f">&amp; 4</text>
+  <g transform="rotate(-8 49 62)">
+    <rect x="16" y="14" width="66" height="96" rx="10" fill="#ffffff" stroke="#171717" stroke-width="6"/>
+    <text x="46" y="52" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="bold" text-anchor="middle" fill="#171717">17</text>
+    <text x="46" y="80" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="bold" text-anchor="middle" fill="#ef4b3f">&amp; 4</text>
+  </g>
+  <g transform="rotate(8 95 95)">
+    <rect x="72" y="72" width="46" height="46" rx="10" fill="#ffffff" stroke="#171717" stroke-width="6"/>
+    <circle cx="84" cy="84" r="4.5" fill="#171717"/>
+    <circle cx="106" cy="84" r="4.5" fill="#171717"/>
+    <circle cx="84" cy="106" r="4.5" fill="#171717"/>
+    <circle cx="106" cy="106" r="4.5" fill="#171717"/>
   </g>
 </svg>
