@@ -216,7 +216,7 @@
         <button id="doubleButton" type="button" aria-label="Einsatz verdoppeln" hidden>Verdoppeln</button>
       </div>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.15</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.16</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
 
     <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
@@ -300,6 +300,7 @@
           <li>Danach deckt die Bank auf und würfelt bei <b>17</b> noch einmal; ab <b>18 Punkten</b> hält sie.</li>
           <li>Wer näher an 21 liegt, gewinnt. Bei gleicher Augenzahl gewinnt, wer weniger Würfel gebraucht hat; ist auch die Würfelzahl gleich, gewinnt die Bank.</li>
         </ol>
+        <p><b>Besonderheit:</b> Die zuletzt gewürfelte Zahl ist beim nächsten Wurf doppelt so wahrscheinlich wie jede andere Zahl.</p>
 
         <h3>Punkte</h3>
         <ul>
@@ -346,6 +347,7 @@
     let deck = [], bank = [], phase = 'idle', holeHidden = false;
     let playerHands = [[]], activeHand = 0, handDone = [false], handCounts = [0], handStakes = [1], handDoubled = [false], handResults = [];
     let points = 0;
+    let lastDieValue = null;
     const STATS_KEY = 'y-o-b.17und4.dice.stats.v1';
     let diceStats = [0, 0, 0, 0, 0, 0];
     try {
@@ -422,7 +424,16 @@
       document.querySelectorAll('.card.new').forEach((card, index) => { card.classList.remove('new'); animateDeal(card, index * 190); });
     }
     function rollDie() {
-      const value = 1 + Math.floor(Math.random() * 6);
+      // Die zuletzt gewürfelte Zahl hat beim nächsten Wurf das doppelte Gewicht.
+      const weights = [1, 2, 3, 4, 5, 6].map(number => number === lastDieValue ? 2 : 1);
+      const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+      let random = Math.random() * totalWeight;
+      let value = 6;
+      for (let index = 0; index < weights.length; index++) {
+        random -= weights[index];
+        if (random < 0) { value = index + 1; break; }
+      }
+      lastDieValue = value;
       diceStats[value - 1] += 1;
       saveDiceStats();
       return { value, die: true };
