@@ -216,7 +216,7 @@
         <button id="doubleButton" type="button" aria-label="Einsatz verdoppeln" hidden>Verdoppeln</button>
       </div>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.14</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.15</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
 
     <dialog class="rules-dialog" id="rulesDialog" aria-labelledby="rulesTitle">
@@ -297,7 +297,7 @@
         <ol>
           <li>Du und die Bank starten mit je vier Würfeln. Nur der letzte Bankwürfel bleibt verdeckt. Auch der Startwurf kann bereits über 21 liegen.</li>
           <li>Du entscheidest dich für <b>Würfeln</b> (einen weiteren Würfel werfen) oder <b>Halten</b>. Über 21 verlierst du sofort.</li>
-          <li>Danach deckt die Bank auf und würfelt, bis sie mindestens <b>17 Punkte</b> hat.</li>
+          <li>Danach deckt die Bank auf und würfelt bei <b>17</b> noch einmal; ab <b>18 Punkten</b> hält sie.</li>
           <li>Wer näher an 21 liegt, gewinnt. Bei gleicher Augenzahl gewinnt, wer weniger Würfel gebraucht hat; ist auch die Würfelzahl gleich, gewinnt die Bank.</li>
         </ol>
 
@@ -665,9 +665,10 @@
         setTimeout(finishRound, 650);
       };
       if (mode === 'dice') {
+        const diceTarget = 18;
         const allBust = handValue(playerHands[0]) > 21;
         if (allBust) { setTimeout(finishRound, 700); return; }
-        if (handValue(bank) >= 17) {
+        if (handValue(bank) >= diceTarget) {
           if (handValue(bank) <= 21) hold(handValue(bank));
           else setTimeout(finishRound, 650);
           return;
@@ -676,7 +677,7 @@
           if (phase !== 'bank') return;
           bank.push(rollDie());
           render();
-          if (handValue(bank) >= 17) {
+          if (handValue(bank) >= diceTarget) {
             if (handValue(bank) <= 21) hold(handValue(bank));
             else setTimeout(finishRound, 650);
             return;
@@ -906,7 +907,7 @@
       setMessage(mode === 'blackjack'
         ? '<b>Blackjack ohne Guthaben.</b> Komm näher an 21 als der Dealer, ohne zu überbieten. Splitten und Verdoppeln sind erlaubt; am Rundenende gibt es Punkte. Tippe auf „Karten geben“.'
         : mode === 'dice'
-          ? '<b>Würfel-17 und 4.</b> Du und die Bank starten mit vier Würfeln. Komm näher an 21, ohne zu überbieten; die Bank würfelt bis mindestens 17. Bei gleicher Augenzahl gewinnt, wer weniger Würfel brauchte. Tippe auf „Würfel werfen“.'
+          ? '<b>Würfel-17 und 4.</b> Du und die Bank starten mit vier Würfeln. Komm näher an 21, ohne zu überbieten; die Bank würfelt bei 17 noch einmal und hält ab 18. Bei gleicher Augenzahl gewinnt, wer weniger Würfel brauchte. Tippe auf „Würfel werfen“.'
           : '<b>Willkommen!</b> Komm näher an 21 als die Bank, ohne zu überbieten. Die Bank zieht bis mindestens 17, bei Gleichstand gewinnt sie. Am Rundenende gibt es Punkte. Tippe auf „Karten geben“.');
     }
     function applyMode(nextMode) {
