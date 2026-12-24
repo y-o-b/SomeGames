@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#4B8ED8" />
-  <meta name="description" content="Tic Tac Toe gegen den Computer oder zu zweit." />
+  <meta name="description" content="Tic Tac Toe gegen den Computer oder zu zweit – klassisch oder mit drei Steinen." />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="application-name" content="Spiele" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -61,11 +61,17 @@
       border-radius: 18px;
       padding: clamp(18px, 5vw, 32px);
     }
-    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; background: #171717; border-radius: 10px; margin-bottom: 22px; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; background: #171717; border-radius: 10px; margin-bottom: 8px; }
     button { font: inherit; cursor: pointer; border: 0; color: inherit; }
     .mode { border-radius: 10px; padding: 11px 8px; color: rgba(255,255,255,.8); background: transparent; font-weight: 700; transition: .2s ease; }
     .mode.active { color: var(--text); background: var(--panel-light); box-shadow: 3px 3px 0 var(--purple); }
-    .difficulty { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -9px 2px 20px; color: var(--muted); font-size: .82rem; }
+    .variant-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; background: #171717; border-radius: 10px; margin-bottom: 13px; }
+    .variant { border-radius: 10px; padding: 9px 8px; color: rgba(255,255,255,.8); background: transparent; font-weight: 700; transition: .2s ease; }
+    .variant.active { color: var(--text); background: var(--panel-light); box-shadow: 3px 3px 0 var(--purple); }
+    .variant:focus-visible { outline: 3px solid var(--cyan); outline-offset: 3px; }
+    .variant-note { margin: -5px 2px 14px; color: var(--muted); font-size: .78rem; line-height: 1.35; }
+    .variant-note[hidden] { display: none; }
+    .difficulty { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 2px 20px; color: var(--muted); font-size: .82rem; }
     .difficulty[hidden] { display: none; }
     .difficulty-options { display: flex; gap: 5px; }
     .difficulty-button { padding: 7px 10px; border: 2px solid #171717; border-radius: 8px; color: var(--muted); background: #FFFFFF; font-size: .78rem; }
@@ -95,9 +101,12 @@
       header { margin-bottom: 18px; }
       h1 { font-size: clamp(2rem, 9vw, 3rem); }
       .game { padding: 16px; }
-      .mode-switch { gap: 4px; padding: 4px; margin-bottom: 16px; }
+      .mode-switch { gap: 4px; padding: 4px; margin-bottom: 6px; }
       .mode { padding: 10px 5px; font-size: .9rem; }
-      .difficulty { gap: 6px; margin: -4px 0 16px; font-size: .78rem; }
+      .variant-switch { gap: 4px; padding: 4px; margin-bottom: 11px; }
+      .variant { padding: 8px 5px; font-size: .85rem; }
+      .variant-note { margin: -3px 0 12px; font-size: .72rem; }
+      .difficulty { gap: 6px; margin: 0 0 16px; font-size: .78rem; }
       .difficulty-options { gap: 4px; }
       .difficulty-button { padding: 6px 8px; font-size: .72rem; }
       .score { gap: 8px; margin-bottom: 16px; }
@@ -125,6 +134,11 @@
         <button class="mode active" data-mode="computer" type="button">1 Spieler · Computer</button>
         <button class="mode" data-mode="friends" type="button">2 Spieler</button>
       </div>
+      <div class="variant-switch" role="group" aria-label="Variante wählen">
+        <button class="variant active" data-variant="classic" type="button">Klassisch</button>
+        <button class="variant" data-variant="three" type="button">Drei Steine</button>
+      </div>
+      <p class="variant-note" id="variantNote" hidden>Beim Setzen des vierten Symbols verschwindet das erste. Gewertet wird erst danach.</p>
       <div class="difficulty" id="difficulty" aria-label="Spielstärke">
         <span>Spielstärke</span>
         <div class="difficulty-options" role="group" aria-label="Spielstärke auswählen">
@@ -152,7 +166,7 @@
       </div>
       <button class="new-game" id="newGame" type="button">Neues Spiel</button>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.16</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.17</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
   </main>
 
@@ -160,15 +174,24 @@
     const cells = [...document.querySelectorAll('.cell')];
     const turnText = document.getElementById('turn');
     const modeButtons = [...document.querySelectorAll('.mode')];
+    const variantButtons = [...document.querySelectorAll('.variant')];
+    const variantNote = document.getElementById('variantNote');
     const difficultyButtons = [...document.querySelectorAll('.difficulty-button')];
     const difficultyPanel = document.getElementById('difficulty');
     const scores = { X: 0, O: 0, draw: 0 };
     const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-    let board = Array(9).fill(''), current = 'X', gameOver = false, mode = 'computer', difficulty = 'easy', thinkTimer;
+    const queues = { X: [], O: [] };
+    let board = Array(9).fill(''), current = 'X', gameOver = false, mode = 'computer', difficulty = 'easy', variant = 'classic', thinkTimer;
 
     function result(state) {
       for (const line of wins) if (line.every(i => state[i] && state[i] === state[line[0]])) return { winner: state[line[0]], line };
       return state.every(Boolean) ? { winner: 'draw', line: [] } : null;
+    }
+    function hasWinner(stateBoard, mark) {
+      return wins.some(line => line.every(i => stateBoard[i] === mark));
+    }
+    function emptyCells(stateBoard) {
+      return stateBoard.map((value, i) => value ? null : i).filter(i => i !== null);
     }
     function setTurn(message) { turnText.innerHTML = message; }
     function drawBoard() {
@@ -192,7 +215,13 @@
     }
     function play(index, isComputer = false) {
       if (gameOver || board[index] || (mode === 'computer' && current === 'O' && !isComputer)) return;
-      board[index] = current; drawBoard();
+      board[index] = current;
+      if (variant === 'three') {
+        queues[current].push(index);
+        // Erst das älteste eigene Symbol entfernen, dann wird gewertet.
+        if (queues[current].length > 3) board[queues[current].shift()] = '';
+      }
+      drawBoard();
       const outcome = result(board); if (outcome) return finish(outcome);
       current = current === 'X' ? 'O' : 'X';
       if (mode === 'computer' && current === 'O') { setTurn('<b>Computer denkt nach …</b>'); thinkTimer = setTimeout(computerMove, 450); }
@@ -201,12 +230,71 @@
     }
     function computerMove() {
       if (gameOver || mode !== 'computer' || current !== 'O') return;
-      const empty = board.map((value, i) => value ? null : i).filter(i => i !== null);
+      const empty = emptyCells(board);
       let move;
       if (difficulty === 'easy') move = empty[Math.floor(Math.random() * empty.length)];
+      else if (variant === 'three') {
+        const state = variantState();
+        if (difficulty === 'medium') move = variantWinningMoves(state, 'O')[0] ?? variantWinningMoves(state, 'X')[0] ?? empty[Math.floor(Math.random() * empty.length)];
+        else move = bestVariantMove();
+      }
       else if (difficulty === 'medium') move = findTactical('O') ?? findTactical('X') ?? empty[Math.floor(Math.random() * empty.length)];
       else move = bestMove();
       play(move, true);
+    }
+    function variantState() { return { board: board.slice(), queues: { X: queues.X.slice(), O: queues.O.slice() } }; }
+    function cloneVariantState(state) { return { board: state.board.slice(), queues: { X: state.queues.X.slice(), O: state.queues.O.slice() } }; }
+    function applyVariantMove(state, index, mark) {
+      state.board[index] = mark;
+      state.queues[mark].push(index);
+      if (state.queues[mark].length > 3) state.board[state.queues[mark].shift()] = '';
+    }
+    function variantWinningMoves(state, mark) {
+      return emptyCells(state.board).filter(index => { const next = cloneVariantState(state); applyVariantMove(next, index, mark); return hasWinner(next.board, mark); });
+    }
+    function evaluateVariant(stateBoard) {
+      let score = 0;
+      for (const line of wins) {
+        let x = 0, o = 0;
+        for (const i of line) { if (stateBoard[i] === 'X') x++; else if (stateBoard[i] === 'O') o++; }
+        if (o && !x) score += [0, 1, 10, 160][o];
+        if (x && !o) score -= [0, 1, 10, 160][x] * 1.15;
+      }
+      if (stateBoard[4] === 'O') score += 3; else if (stateBoard[4] === 'X') score -= 3;
+      return score;
+    }
+    function variantMinimax(state, depth, maximizing, alpha, beta) {
+      if (hasWinner(state.board, 'O')) return 1000 + depth;
+      if (hasWinner(state.board, 'X')) return -1000 + depth;
+      if (depth === 0) return evaluateVariant(state.board);
+      const empty = emptyCells(state.board);
+      if (maximizing) {
+        let best = -Infinity;
+        for (const index of empty) {
+          const next = cloneVariantState(state); applyVariantMove(next, index, 'O');
+          best = Math.max(best, variantMinimax(next, depth - 1, false, alpha, beta));
+          alpha = Math.max(alpha, best); if (alpha >= beta) break;
+        }
+        return best;
+      }
+      let best = Infinity;
+      for (const index of empty) {
+        const next = cloneVariantState(state); applyVariantMove(next, index, 'X');
+        best = Math.min(best, variantMinimax(next, depth - 1, true, alpha, beta));
+        beta = Math.min(beta, best); if (alpha >= beta) break;
+      }
+      return best;
+    }
+    function bestVariantMove() {
+      const state = variantState();
+      let bestScore = -Infinity, moves = [];
+      for (const index of emptyCells(state.board)) {
+        const next = cloneVariantState(state); applyVariantMove(next, index, 'O');
+        const score = hasWinner(next.board, 'O') ? 1000 : variantMinimax(next, 5, false, -Infinity, Infinity);
+        if (score > bestScore) { bestScore = score; moves = [index]; }
+        else if (score === bestScore) moves.push(index);
+      }
+      return moves[Math.floor(Math.random() * moves.length)];
     }
     function findTactical(mark) { for (const line of wins) { const values = line.map(i => board[i]); if (values.filter(v => v === mark).length === 2 && values.includes('')) return line[values.indexOf('')]; } return null; }
     function bestMove() {
@@ -222,8 +310,9 @@
       board.forEach((value, i) => { if (!value) { board[i] = maximizing ? 'O' : 'X'; scores.push(minimax(!maximizing, depth + 1)); board[i] = ''; } });
       return maximizing ? Math.max(...scores) : Math.min(...scores);
     }
-    function reset() { clearTimeout(thinkTimer); board = Array(9).fill(''); current = 'X'; gameOver = false; document.querySelector('.game').classList.remove('victory'); drawBoard(); setTurn(mode === 'computer' ? '<b>Du bist dran</b> · Wähle ein Feld' : '<b>Spieler 1 (X) ist dran</b>'); }
+    function reset() { clearTimeout(thinkTimer); board = Array(9).fill(''); queues.X = []; queues.O = []; current = 'X'; gameOver = false; document.querySelector('.game').classList.remove('victory'); drawBoard(); setTurn(mode === 'computer' ? '<b>Du bist dran</b> · Wähle ein Feld' : '<b>Spieler 1 (X) ist dran</b>'); }
     modeButtons.forEach(button => button.addEventListener('click', () => { mode = button.dataset.mode; modeButtons.forEach(b => b.classList.toggle('active', b === button)); difficultyPanel.hidden = mode !== 'computer'; document.getElementById('labelX').textContent = mode === 'computer' ? 'Du (X)' : 'Spieler 1 (X)'; document.getElementById('labelO').textContent = mode === 'computer' ? 'Computer (O)' : 'Spieler 2 (O)'; scores.X = scores.O = scores.draw = 0; reset(); }));
+    variantButtons.forEach(button => button.addEventListener('click', () => { variant = button.dataset.variant; variantButtons.forEach(b => b.classList.toggle('active', b === button)); variantNote.hidden = variant !== 'three'; scores.X = scores.O = scores.draw = 0; reset(); }));
     difficultyButtons.forEach(button => button.addEventListener('click', () => { difficulty = button.dataset.difficulty; difficultyButtons.forEach(b => b.classList.toggle('active', b === button)); scores.X = scores.O = scores.draw = 0; reset(); }));
     cells.forEach(cell => cell.addEventListener('click', () => play(Number(cell.dataset.index))));
     document.getElementById('newGame').addEventListener('click', reset);

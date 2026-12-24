@@ -1,6 +1,6 @@
 # LittleGames
 
-Kleine Spiele für zwischendurch, als statische Website (GitHub Pages, <https://www.y-o-b.de>) und als Inhalt der iOS-App „Little Games“: Tic Tac Toe, Memory, Solitär, Detektor, 17 und 4 (Würfel als Standard, dazu Karten und Blackjack) und Schiebepuzzle.
+Kleine Spiele für zwischendurch, als statische Website (GitHub Pages, <https://www.y-o-b.de>) und als Inhalt der iOS-App „Little Games“: Tic Tac Toe (klassisch und Drei Steine), Memory, Solitär, Detektor, 17 und 4 (Würfel als Standard, dazu Karten und Blackjack) und Schiebepuzzle.
 
 ## Aufbau
 
