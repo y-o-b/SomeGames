@@ -168,7 +168,7 @@
       </div>
       <button class="new-game" id="newGame" type="button">Neues Spiel</button>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.18</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.19</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
   </main>
 
@@ -198,10 +198,7 @@
     function setTurn(message) { turnText.innerHTML = message; }
     function drawBoard() {
       const oldest = new Set();
-      if (variant === 'three' && !gameOver) {
-        if (queues.X.length === 3) oldest.add(queues.X[0]);
-        if (queues.O.length === 3) oldest.add(queues.O[0]);
-      }
+      if (variant === 'three' && !gameOver && queues[current].length === 3) oldest.add(queues[current][0]);
       cells.forEach((cell, i) => {
         cell.textContent = board[i]; cell.className = 'cell' + (board[i] ? ' ' + board[i].toLowerCase() : '') + (oldest.has(i) ? ' oldest' : '');
         // aria-disabled statt disabled: das Feld behält den Tastaturfokus; play() weist unzulässige Züge ab.
