@@ -93,6 +93,8 @@
     .cell[aria-disabled="true"] { cursor: default; }
     .cell.x { color: var(--cyan); }
     .cell.o { color: var(--pink); }
+    .cell.oldest.x { color: rgba(23,23,23,.5); }
+    .cell.oldest.o { color: rgba(239,75,63,.5); }
     .cell.winner { background: #EF4B3F; color: #FFFFFF; border-color: #171717; animation: winnerPop .65s ease; }
     .new-game { display: block; width: 100%; background: var(--purple); color: #FFFFFF; border: 3px solid #171717; border-radius: 10px; padding: 13px; font-weight: 800; box-shadow: 4px 4px 0 #171717; transition: transform .15s, filter .15s; }
     .new-game:hover { transform: translateY(-2px); filter: brightness(1.1); }
@@ -166,7 +168,7 @@
       </div>
       <button class="new-game" id="newGame" type="button">Neues Spiel</button>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.17</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.18</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
   </main>
 
@@ -195,8 +197,13 @@
     }
     function setTurn(message) { turnText.innerHTML = message; }
     function drawBoard() {
+      const oldest = new Set();
+      if (variant === 'three' && !gameOver) {
+        if (queues.X.length === 3) oldest.add(queues.X[0]);
+        if (queues.O.length === 3) oldest.add(queues.O[0]);
+      }
       cells.forEach((cell, i) => {
-        cell.textContent = board[i]; cell.className = 'cell' + (board[i] ? ' ' + board[i].toLowerCase() : '');
+        cell.textContent = board[i]; cell.className = 'cell' + (board[i] ? ' ' + board[i].toLowerCase() : '') + (oldest.has(i) ? ' oldest' : '');
         // aria-disabled statt disabled: das Feld behält den Tastaturfokus; play() weist unzulässige Züge ab.
         cell.setAttribute('aria-disabled', String(Boolean(board[i]) || gameOver || (mode === 'computer' && current === 'O')));
         cell.setAttribute('aria-label', board[i] ? `Feld ${i + 1}: ${board[i]}` : `Feld ${i + 1}: frei`);
