@@ -1,7 +1,7 @@
 // Service Worker: macht die Seite offline nutzbar.
 // Strategie: Netzwerk zuerst (mit kurzem Timeout), bei Fehler oder Offline aus dem Cache.
 // So sieht man online immer den neuesten Stand, offline den zuletzt geladenen.
-const CACHE = 'y-o-b-v175';
+const CACHE = 'y-o-b-v176';
 const NETWORK_TIMEOUT_MS = 4000;
 
 // Alles, was die Spiele zum Starten brauchen. Neue Dateien hier ergänzen und CACHE erhöhen.
@@ -10,7 +10,7 @@ const PRECACHE = [
   'index.html',
   'tictactoe.html',
   'memory.html',
-  'simon-says.html',
+  'folge-den-farben.html',
   'memory-symbols.html',
   'memory-symbols.js',
   'solitaire.html',
@@ -30,8 +30,8 @@ const PRECACHE = [
   'icons/tictactoe.svg',
   'icons/tictactoe.ico',
   'icons/tictactoe-180.png',
-  'icons/simon-says.svg',
-  'icons/simon-says-180.png',
+  'icons/folge-den-farben.svg',
+  'icons/folge-den-farben-180.png',
   'icons/memory.svg',
   'icons/memory.ico',
   'icons/memory-180.png',

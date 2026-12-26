@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#4B8ED8" />
-  <meta name="description" content="Simon Says: Merke dir die Farbfolge und wiederhole sie. Mit jedem Zug wird die Reihe länger." />
+  <meta name="description" content="Folge den Farben: Merke dir die Farbfolge und wiederhole sie. Mit jedem Zug wird die Reihe länger." />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="application-name" content="Spiele" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Spiele" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <link rel="icon" href="icons/simon-says.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icons/simon-says-180.png" />
-  <title>Simon Says</title>
+  <link rel="icon" href="icons/folge-den-farben.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icons/folge-den-farben-180.png" />
+  <title>Folge den Farben</title>
   <style>
     /* Spiele: kein Markieren von Text, auch kein Lupen- oder Kopiermenü beim langen Drücken; Eingabefelder ausgenommen. */
     html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
@@ -46,7 +46,7 @@
     .back-button svg { display: block; width: 24px; height: 24px; margin-right: 2px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
     .back-button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #171717; }
     .back-button:focus-visible { outline: 3px solid #EF4B3F; outline-offset: 3px; }
-    h1 { margin: 0; font-size: clamp(2.2rem, 9vw, 4rem); line-height: .95; letter-spacing: -.06em; }
+    h1 { margin: 0; font-size: clamp(1.9rem, 7.8vw, 3.5rem); line-height: .95; letter-spacing: -.06em; }
     .version { display: block; margin: 12px auto 0; padding: 0; border: 0; color: var(--muted); background: transparent; font: inherit; font-size: .72rem; cursor: pointer; }
     .version:focus-visible { outline: 2px solid #171717; outline-offset: 3px; }
     .game { padding: clamp(16px, 4.5vw, 28px); border: 3px solid #171717; border-radius: 18px; background: var(--panel); box-shadow: 7px 7px 0 #171717; }
@@ -77,7 +77,7 @@
     @media (max-width: 600px) {
       body { min-height: 100vh; min-height: 100svh; padding: max(18px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); }
       header { margin-bottom: 18px; }
-      h1 { font-size: clamp(2rem, 9vw, 3rem); }
+      h1 { font-size: clamp(1.65rem, 7.8vw, 2.5rem); }
       .game { padding: 16px; }
       .stats { gap: 8px; margin-bottom: 11px; }
       .stat strong { font-size: 1.2rem; }
@@ -94,10 +94,10 @@
   <main class="app">
     <header>
       <a class="back-button" href="index.html" aria-label="Zur Startseite" title="Zur Startseite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></a>
-      <h1>Simon Says</h1>
+      <h1>Folge den Farben</h1>
     </header>
 
-    <section class="game" aria-label="Simon Says">
+    <section class="game" aria-label="Folge den Farben">
       <div class="stats" aria-label="Spielstand">
         <div class="stat"><strong id="level">0</strong><span>Runde</span></div>
         <div class="stat"><strong id="best">0</strong><span>Bestwert</span></div>
@@ -111,7 +111,7 @@
       </div>
       <button class="start-button" id="startButton" type="button">Spiel starten</button>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.20</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.21</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
   </main>
 
@@ -128,7 +128,7 @@
     const levelEl = document.getElementById('level');
     const bestEl = document.getElementById('best');
     const startButton = document.getElementById('startButton');
-    const BEST_KEY = 'simonSaysBest';
+    const BEST_KEY = 'folgeDenFarbenBest';
     const waits = new Set();
     const flashTimers = new Set();
     let audioContext = null;

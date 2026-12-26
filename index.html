@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#4B8ED8" />
-  <meta name="description" content="Kleine Spiele für zwischendurch: Tic Tac Toe, Memory, Simon Says, Solitär, Detektor, 17 und 4 und Schiebepuzzle." />
+  <meta name="description" content="Kleine Spiele für zwischendurch: Tic Tac Toe, Memory, Folge den Farben, Solitär, Detektor, 17 und 4 und Schiebepuzzle." />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="application-name" content="Spiele" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -84,10 +84,10 @@
         <a href="memory.html">Memory spielen&nbsp; →</a>
       </div>
       <div class="card">
-        <img class="game-icon" src="icons/simon-says.svg" width="72" height="72" alt="" />
-        <h2>Simon Says</h2>
-        <p class="game-description" data-descriptions="Merke dir die Farbfolge und tippe sie nach.|Simon Says: Mit jeder Runde wird die Reihe länger.|Wie viele Farben kannst du dir merken?|Schau zu, hör hin und wiederhole die Reihenfolge.|Trainiere dein Gedächtnis mit vier Farben und Tönen.">Merke dir die Farbfolge und tippe sie nach.</p>
-        <a href="simon-says.html">Simon Says spielen&nbsp; →</a>
+        <img class="game-icon" src="icons/folge-den-farben.svg" width="72" height="72" alt="" />
+        <h2>Folge den Farben</h2>
+        <p class="game-description" data-descriptions="Merke dir die Farbfolge und tippe sie nach.|Folge den Farben: Mit jeder Runde wird die Reihe länger.|Wie viele Farben kannst du dir merken?|Schau zu, hör hin und wiederhole die Reihenfolge.|Trainiere dein Gedächtnis mit vier Farben und Tönen.">Merke dir die Farbfolge und tippe sie nach.</p>
+        <a href="folge-den-farben.html">Folge den Farben spielen&nbsp; →</a>
       </div>
       <div class="card">
         <img class="game-icon" src="icons/solitaire.svg" width="72" height="72" alt="" />
@@ -117,7 +117,7 @@
     <footer>Eine kleine Spielpause gefällig?</footer>
     <!-- Nur auf der Website sichtbar: Die App liefert die Datenschutzseite nicht mit. -->
     <a class="privacy" href="datenschutz.html" data-web-only hidden>Datenschutz</a>
-      <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.20</button>
+      <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.21</button>
     <script>if (location.protocol === 'https:' || location.protocol === 'http:') document.querySelectorAll('[data-web-only]').forEach(element => { element.hidden = false; });</script>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
   </main>

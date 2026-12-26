@@ -2,8 +2,8 @@
   "id": "./",
   "name": "LittleGames",
   "short_name": "Spiele",
-  "version": "3.20",
-  "description": "Kleine Spiele für zwischendurch: Tic Tac Toe, Memory, Simon Says, Solitär, Detektor, 17 und 4 und Schiebepuzzle.",
+  "version": "3.21",
+  "description": "Kleine Spiele für zwischendurch: Tic Tac Toe, Memory, Folge den Farben, Solitär, Detektor, 17 und 4 und Schiebepuzzle.",
   "lang": "de",
   "dir": "ltr",
   "start_url": "./",
@@ -59,11 +59,11 @@
       ]
     },
     {
-      "name": "Simon Says",
-      "url": "simon-says.html",
+      "name": "Folge den Farben",
+      "url": "folge-den-farben.html",
       "icons": [
         {
-          "src": "icons/simon-says-180.png",
+          "src": "icons/folge-den-farben-180.png",
           "sizes": "180x180",
           "type": "image/png"
         }
