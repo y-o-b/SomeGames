@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#4B8ED8" />
-  <meta name="description" content="Folge den Farben: Merke dir die Farbfolge und wiederhole sie. Mit jedem Zug wird die Reihe länger." />
+  <meta name="description" content="Folge den Farben: Merke dir die Reihenfolge von Kreuz, Pik, Karo und Herz und wiederhole sie. Mit jedem Zug wird die Reihe länger." />
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="application-name" content="Spiele" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -25,8 +25,6 @@
       --muted: rgba(23,23,23,.7);
       --red: #EF4B3F;
       --yellow: #FFD166;
-      --green: #3BB273;
-      --blue: #4B8ED8;
     }
     * { box-sizing: border-box; }
     body {
@@ -58,15 +56,15 @@
     .message { min-height: 42px; margin: 0 0 14px; color: var(--muted); text-align: center; font-size: .9rem; line-height: 1.35; }
     .message b { color: var(--text); }
     .board { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: min(100%, 390px); width: min(100%, 390px, 52svh); margin: 0 auto 18px; touch-action: manipulation; }
-    .pad { position: relative; aspect-ratio: 1; border: 3px solid #171717; border-radius: 14px; box-shadow: 4px 4px 0 #171717; font-size: clamp(1rem, 4.5vw, 1.35rem); font-weight: 800; -webkit-tap-highlight-color: transparent; transition: transform .08s, filter .08s, box-shadow .08s; }
-    .pad.red { background: var(--red); color: #FFFFFF; }
-    .pad.yellow { background: var(--yellow); color: #171717; }
-    .pad.blue { background: var(--blue); color: #FFFFFF; }
-    .pad.green { background: var(--green); color: #FFFFFF; }
-    .pad span { pointer-events: none; }
+    .pad { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; aspect-ratio: 1; border: 3px solid #171717; border-radius: 14px; background: #FFFFFF; color: var(--text); font-weight: 800; box-shadow: 4px 4px 0 #171717; -webkit-tap-highlight-color: transparent; transition: transform .08s, background .08s, box-shadow .08s; }
+    .pad .suit { pointer-events: none; font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; font-variant-emoji: text; font-size: clamp(3rem, 13vw, 4.8rem); line-height: 1; }
+    .pad .suit-name { pointer-events: none; color: var(--muted); font-size: clamp(.78rem, 3.4vw, 1rem); line-height: 1.1; }
+    .pad.diamonds .suit, .pad.hearts .suit { color: var(--red); }
+    .pad.clubs .suit, .pad.spades .suit { color: var(--text); }
     .pad[aria-disabled="true"] { cursor: default; }
     .pad:active:not([aria-disabled="true"]) { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #171717; }
-    .pad.lit { filter: brightness(1.5); transform: scale(1.04); box-shadow: 0 0 0 5px #FFFFFF, 4px 4px 0 #171717; }
+    .pad.lit { background: var(--yellow); transform: scale(1.04); box-shadow: 0 0 0 5px #FFFFFF, 4px 4px 0 #171717; }
+    .pad.lit .suit-name { color: var(--text); }
     .pad:focus-visible { outline: 3px solid #171717; outline-offset: 3px; }
     @keyframes deniedShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
     .board.wrong { animation: deniedShake .32s ease; }
@@ -102,25 +100,25 @@
         <div class="stat"><strong id="level">0</strong><span>Runde</span></div>
         <div class="stat"><strong id="best">0</strong><span>Bestwert</span></div>
       </div>
-      <p class="message" id="message" role="status" aria-live="polite"><b>Bereit?</b> Starte und merke dir die Reihenfolge der Farben.</p>
-      <div class="board" id="board" role="group" aria-label="Farbfelder">
-        <button class="pad red" data-pad="0" type="button" aria-label="Rot"><span>Rot</span></button>
-        <button class="pad yellow" data-pad="1" type="button" aria-label="Gelb"><span>Gelb</span></button>
-        <button class="pad blue" data-pad="2" type="button" aria-label="Blau"><span>Blau</span></button>
-        <button class="pad green" data-pad="3" type="button" aria-label="Grün"><span>Grün</span></button>
+      <p class="message" id="message" role="status" aria-live="polite"><b>Bereit?</b> Starte und merke dir die Reihenfolge der Symbole.</p>
+      <div class="board" id="board" role="group" aria-label="Kartenfelder">
+        <button class="pad clubs" data-pad="0" type="button" aria-label="Kreuz"><span class="suit" aria-hidden="true">♣</span><span class="suit-name">Kreuz</span></button>
+        <button class="pad spades" data-pad="1" type="button" aria-label="Pik"><span class="suit" aria-hidden="true">♠</span><span class="suit-name">Pik</span></button>
+        <button class="pad diamonds" data-pad="2" type="button" aria-label="Karo"><span class="suit" aria-hidden="true">♦</span><span class="suit-name">Karo</span></button>
+        <button class="pad hearts" data-pad="3" type="button" aria-label="Herz"><span class="suit" aria-hidden="true">♥</span><span class="suit-name">Herz</span></button>
       </div>
       <button class="start-button" id="startButton" type="button">Spiel starten</button>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.21</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.22</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
   </main>
 
   <script>
     const pads = [
-      { name: 'Rot', frequency: 392.00 },
-      { name: 'Gelb', frequency: 329.63 },
-      { name: 'Blau', frequency: 261.63 },
-      { name: 'Grün', frequency: 196.00 }
+      { name: 'Kreuz', frequency: 392.00 },
+      { name: 'Pik', frequency: 329.63 },
+      { name: 'Karo', frequency: 261.63 },
+      { name: 'Herz', frequency: 196.00 }
     ];
     const padButtons = [...document.querySelectorAll('.pad')];
     const boardEl = document.getElementById('board');
