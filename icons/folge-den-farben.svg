@@ -6,10 +6,20 @@
   <rect x="68" y="26" width="34" height="34" rx="8" fill="#ffffff" stroke="#171717" stroke-width="5" stroke-linejoin="round"/>
   <rect x="26" y="68" width="34" height="34" rx="8" fill="#ffffff" stroke="#171717" stroke-width="5" stroke-linejoin="round"/>
   <rect x="68" y="68" width="34" height="34" rx="8" fill="#ffffff" stroke="#171717" stroke-width="5" stroke-linejoin="round"/>
-  <g font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="27" font-weight="bold" text-anchor="middle" dominant-baseline="central">
-    <text x="43" y="43" fill="#171717">♣</text>
-    <text x="85" y="43" fill="#171717">♠</text>
-    <text x="43" y="85" fill="#ef4b3f">♦</text>
-    <text x="85" y="85" fill="#ef4b3f">♥</text>
+  <g transform="translate(43 43)" fill="#171717">
+    <circle cx="0" cy="-6" r="5"/>
+    <circle cx="-5.1" cy="0.5" r="5"/>
+    <circle cx="5.1" cy="0.5" r="5"/>
+    <path d="M-2 1 C-2 5 -4.2 8.8 -5.2 11 L5.2 11 C4.2 8.8 2 5 2 1 Z"/>
+  </g>
+  <g transform="translate(85 43)" fill="#171717">
+    <path d="M0 -11.5 C3 -7 11 -2.5 11 3.2 C11 7.7 7.8 10 4.4 10 C2.4 10 0.9 9.2 0 7.5 C-0.9 9.2 -2.4 10 -4.4 10 C-7.8 10 -11 7.7 -11 3.2 C-11 -2.5 -3 -7 0 -11.5 Z"/>
+    <path d="M-1.8 7 C-1.8 9.5 -3.2 11 -4.2 11.5 L4.2 11.5 C3.2 11 1.8 9.5 1.8 7 Z"/>
+  </g>
+  <g transform="translate(43 85)" fill="#ef4b3f">
+    <polygon points="0,-11.5 8.5,0 0,11.5 -8.5,0"/>
+  </g>
+  <g transform="translate(85 85)" fill="#ef4b3f">
+    <path d="M0 11 C-2.5 8.3 -11 3.2 -11 -4.2 C-11 -9 -7.4 -11 -4.2 -11 C-2.1 -11 -0.8 -10 0 -8.2 C0.8 -10 2.1 -11 4.2 -11 C7.4 -11 11 -9 11 -4.2 C11 3.2 2.5 8.3 0 11 Z"/>
   </g>
 </svg>
