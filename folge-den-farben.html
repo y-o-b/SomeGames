@@ -55,6 +55,13 @@
     .stat span { color: var(--muted); font-size: .7rem; }
     .message { min-height: 42px; margin: 0 0 14px; color: var(--muted); text-align: center; font-size: .9rem; line-height: 1.35; }
     .message b { color: var(--text); }
+    .solution { margin: 0 0 14px; padding: 10px; border: 2px solid #171717; border-radius: 10px; background: #FFF9E8; text-align: center; }
+    .solution[hidden] { display: none; }
+    .solution-label { display: block; margin-bottom: 7px; color: var(--muted); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .solution-list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .solution-symbol { display: grid; place-items: center; min-width: 2rem; height: 2rem; padding: 0 6px; border: 2px solid #171717; border-radius: 7px; background: #FFFFFF; font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; font-variant-emoji: text; font-size: 1.35rem; font-weight: 800; line-height: 1; }
+    .solution-symbol.diamonds, .solution-symbol.hearts { color: var(--red); }
+    .solution-symbol.clubs, .solution-symbol.spades { color: var(--text); }
     .board { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: min(100%, 390px); width: min(100%, 390px, 52svh); margin: 0 auto 18px; touch-action: manipulation; }
     .pad { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; aspect-ratio: 1; border: 3px solid #171717; border-radius: 14px; background: #FFFFFF; color: var(--text); font-weight: 800; box-shadow: 4px 4px 0 #171717; -webkit-tap-highlight-color: transparent; transition: transform .08s, background .08s, box-shadow .08s; }
     .pad .suit { pointer-events: none; font-family: "DejaVu Sans", Arial, Helvetica, sans-serif; font-variant-emoji: text; font-size: clamp(3rem, 13vw, 4.8rem); line-height: 1; }
@@ -101,6 +108,10 @@
         <div class="stat"><strong id="best">0</strong><span>Bestwert</span></div>
       </div>
       <p class="message" id="message" role="status" aria-live="polite"><b>Bereit?</b> Starte und merke dir die Reihenfolge der Symbole.</p>
+      <div class="solution" id="solution" hidden>
+        <span class="solution-label">Richtige Reihenfolge</span>
+        <ol class="solution-list" id="solutionList" aria-label="Richtige Reihenfolge der Symbole"></ol>
+      </div>
       <div class="board" id="board" role="group" aria-label="Kartenfelder">
         <button class="pad clubs" data-pad="0" type="button" aria-label="Kreuz"><span class="suit" aria-hidden="true">♣</span><span class="suit-name">Kreuz</span></button>
         <button class="pad spades" data-pad="1" type="button" aria-label="Pik"><span class="suit" aria-hidden="true">♠</span><span class="suit-name">Pik</span></button>
@@ -109,20 +120,22 @@
       </div>
       <button class="start-button" id="startButton" type="button">Spiel starten</button>
     </section>
-    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.23</button>
+    <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.24</button>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
   </main>
 
   <script>
     const pads = [
-      { name: 'Kreuz', frequency: 392.00 },
-      { name: 'Pik', frequency: 329.63 },
-      { name: 'Karo', frequency: 261.63 },
-      { name: 'Herz', frequency: 196.00 }
+      { name: 'Kreuz', symbol: '♣', suitClass: 'clubs', frequency: 392.00 },
+      { name: 'Pik', symbol: '♠', suitClass: 'spades', frequency: 329.63 },
+      { name: 'Karo', symbol: '♦', suitClass: 'diamonds', frequency: 261.63 },
+      { name: 'Herz', symbol: '♥', suitClass: 'hearts', frequency: 196.00 }
     ];
     const padButtons = [...document.querySelectorAll('.pad')];
     const boardEl = document.getElementById('board');
     const messageEl = document.getElementById('message');
+    const solutionEl = document.getElementById('solution');
+    const solutionListEl = document.getElementById('solutionList');
     const levelEl = document.getElementById('level');
     const bestEl = document.getElementById('best');
     const startButton = document.getElementById('startButton');
@@ -199,6 +212,22 @@
       try { localStorage.setItem(BEST_KEY, String(best)); } catch (error) { /* Speichern ist optional. */ }
     }
     function setMessage(html) { messageEl.innerHTML = html; }
+    function hideSolution() {
+      solutionEl.hidden = true;
+      solutionListEl.textContent = '';
+    }
+    function showSolution() {
+      solutionListEl.textContent = '';
+      for (const index of sequence) {
+        const item = document.createElement('li');
+        item.className = 'solution-symbol ' + pads[index].suitClass;
+        item.textContent = pads[index].symbol;
+        item.setAttribute('aria-label', pads[index].name);
+        item.title = pads[index].name;
+        solutionListEl.appendChild(item);
+      }
+      solutionEl.hidden = false;
+    }
 
     async function showSequence() {
       const token = ++playToken;
@@ -235,6 +264,7 @@
       inputIndex = 0;
       acceptingInput = false;
       boardEl.classList.remove('wrong');
+      hideSolution();
       startButton.textContent = 'Neu starten';
       updateStats();
       showSequence();
@@ -249,6 +279,7 @@
       void boardEl.offsetWidth;
       boardEl.classList.add('wrong');
       setMessage(`<b>Leider falsch.</b> Runde ${level} nicht geschafft – Bestwert: ${best}.`);
+      showSolution();
       if (navigator.vibrate) { try { navigator.vibrate(100); } catch (error) { /* Vibration ist optional. */ } }
     }
 
