@@ -48,8 +48,14 @@
     .install-link:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #171717; }
     .install-link:focus-visible { outline: 3px solid #171717; outline-offset: 3px; }
     .install-link[hidden] { display: none; }
-    .install-hint { margin: 8px auto 0; max-width: 420px; color: var(--muted); font-size: .74rem; line-height: 1.35; }
-    .install-hint[hidden] { display: none; }
+    .install-dialog { width: min(100% - 32px, 420px); max-width: none; padding: 20px 52px 20px 20px; border: 3px solid #171717; border-radius: 18px; color: var(--text); background: var(--panel); box-shadow: 7px 7px 0 #171717; text-align: left; }
+    .install-dialog::backdrop { background: rgba(23,23,23,.45); }
+    .install-dialog h2 { margin: 0 0 8px; font-size: 1.2rem; letter-spacing: -.02em; }
+    .install-dialog p { margin: 0; max-width: none; color: var(--muted); font-size: .92rem; line-height: 1.45; }
+    .dialog-close { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 2px solid #171717; border-radius: 50%; color: #171717; background: #FFFFFF; box-shadow: 2px 2px 0 #171717; cursor: pointer; }
+    .dialog-close svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; }
+    .dialog-close:active { transform: translate(2px, 2px); box-shadow: none; }
+    .dialog-close:focus-visible { outline: 3px solid #EF4B3F; outline-offset: 3px; }
     .version { margin-top: 8px; padding: 0; border: 0; color: var(--muted); background: transparent; font: inherit; font-size: .72rem; cursor: pointer; }
     .version:focus-visible { outline: 2px solid #171717; outline-offset: 3px; }
     /* Schlichter Textlink: hebt die Knopf-Gestaltung der Spiel-Links (a) wieder auf. */
@@ -72,7 +78,7 @@
       .app-store-link small { font-size: .6rem; }
       .app-store-link strong { font-size: .85rem; }
       .install-link { padding: 6px 12px; font-size: .8rem; }
-      .install-hint { margin-top: 6px; font-size: .68rem; }
+      .install-dialog { padding: 17px 48px 17px 17px; }
       .version, .privacy { margin-top: 4px; }
       /* Die Karten teilen sich die ganze Bildschirmhöhe; reicht sie nicht, scrollt die Seite wie zuvor. */
       body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding-bottom: 12px; }
@@ -143,12 +149,16 @@
       </a>
       <button class="install-link" id="installButton" type="button" data-web-only hidden>Als Web-App installieren</button>
     </div>
-    <p class="install-hint" id="installHint" hidden></p>
     <a class="privacy" href="datenschutz.html" data-web-only hidden>Datenschutz</a>
-      <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.27</button>
+      <button class="version" data-version type="button" title="Klicken, um die Seite neu zu laden">Version 3.28</button>
     <script>if (location.protocol === 'https:' || location.protocol === 'http:') document.querySelectorAll('[data-web-only]').forEach(element => { element.hidden = false; });</script>
     <script>const versionButton = document.querySelector('[data-version]'); versionButton.addEventListener('click', () => location.replace(`${location.pathname}?v=${Date.now()}`));</script>
   </main>
+  <dialog class="install-dialog" id="installDialog" aria-labelledby="installTitle">
+    <h2 id="installTitle">Als Web-App installieren</h2>
+    <button class="dialog-close" id="installClose" type="button" aria-label="Schließen" title="Schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <p id="installText"></p>
+  </dialog>
   <script>
     document.querySelectorAll('.game-description').forEach(element => {
       const descriptions = (element.dataset.descriptions || '').split('|').map(text => text.trim()).filter(Boolean);
@@ -157,7 +167,9 @@
   </script>
   <script>
     const installButton = document.getElementById('installButton');
-    const installHint = document.getElementById('installHint');
+    const installDialog = document.getElementById('installDialog');
+    const installText = document.getElementById('installText');
+    const installClose = document.getElementById('installClose');
     let deferredInstallPrompt = null;
 
     function isStandaloneApp() {
@@ -165,14 +177,14 @@
     }
     function hideInstallUi() {
       installButton.hidden = true;
-      installHint.hidden = true;
+      if (installDialog.open) installDialog.close();
     }
-    function showInstallHint() {
+    function showInstallDialog() {
       const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      installHint.textContent = isIOS
+      installText.textContent = isIOS
         ? 'In Safari unten auf „Teilen“ tippen und „Zum Home-Bildschirm“ wählen.'
         : 'Öffne das Browsermenü und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.';
-      installHint.hidden = false;
+      if (!installDialog.open) installDialog.showModal();
     }
     window.addEventListener('beforeinstallprompt', event => {
       event.preventDefault();
@@ -184,15 +196,17 @@
       if (deferredInstallPrompt) {
         const promptEvent = deferredInstallPrompt;
         deferredInstallPrompt = null;
-        promptEvent.prompt();
         try {
+          await promptEvent.prompt();
           const choice = await promptEvent.userChoice;
           if (choice && choice.outcome === 'accepted') hideInstallUi();
         } catch (error) { /* Der Installationsdialog kann abgebrochen werden. */ }
         return;
       }
-      showInstallHint();
+      showInstallDialog();
     });
+    installClose.addEventListener('click', () => installDialog.close());
+    installDialog.addEventListener('click', event => { if (event.target === installDialog) installDialog.close(); });
     if (isStandaloneApp()) hideInstallUi();
   </script>
   <script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
